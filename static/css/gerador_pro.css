@@ -335,6 +335,12 @@ a.botao-secundario {
     background-color: #f8fafc;
 }
 
+.rotulo-imagem-passo {
+    font-size: 10px;
+    color: #475569;
+    margin-bottom: 4px;
+}
+
 .area-imagem-passo input[type="file"] {
     font-size: 10px;
     max-width: 100%;
@@ -349,10 +355,32 @@ a.botao-secundario {
 }
 
 /* Tabela de Riscos */
+.tabela-responsiva {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 .tabela-padrao {
     width: 100%;
     border-collapse: collapse;
     font-size: 12px;
+}
+
+.col-risco {
+    width: 30%;
+}
+
+.col-controle {
+    width: 35%;
+}
+
+.col-acao {
+    width: 30%;
+}
+
+.col-excluir {
+    width: 5%;
 }
 
 .tabela-padrao th,
@@ -377,6 +405,10 @@ a.botao-secundario {
     resize: vertical;
     font-size: 12px;
     background: transparent;
+}
+
+.celula-acao {
+    text-align: center;
 }
 
 /* Assinaturas */
@@ -429,6 +461,102 @@ a.botao-secundario {
     color: #334155;
 }
 
+/* Responsividade para Celular e Telas Pequenas */
+@media screen and (max-width: 820px) {
+    .barra-ferramentas {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px;
+        position: static;
+    }
+
+    .identidade-barra {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .divisor-barra {
+        display: none;
+    }
+
+    .acoes-barra {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .acoes-barra .botao-primario {
+        grid-column: 1 / -1;
+    }
+
+    .acoes-barra a,
+    .acoes-barra button {
+        text-align: center;
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+
+    .folha-documento {
+        width: 94%;
+        min-height: auto;
+        margin: 12px auto;
+        padding: 14px;
+    }
+
+    .cabecalho-tecnico {
+        flex-direction: column;
+    }
+
+    .bloco-marca,
+    .bloco-titulo {
+        border-right: none;
+        border-bottom: 1.5px solid #1e293b;
+    }
+
+    .bloco-controle {
+        width: 100%;
+    }
+
+    .campo-controle label {
+        width: 70px;
+        font-size: 12px;
+    }
+
+    .grade-campos,
+    .grade-dois-colunas,
+    .conteudo-passo,
+    .grade-assinaturas {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .cabecalho-secao-dinamica {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 8px 10px;
+    }
+
+    .cabecalho-secao-dinamica .botao-adicionar {
+        width: 100%;
+        text-align: center;
+        padding: 8px;
+    }
+
+    .tabela-padrao {
+        min-width: 620px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
 /* Regras de Impressão (PDF) */
 @media print {
     @page {
@@ -446,11 +574,19 @@ a.botao-secundario {
     }
 
     .folha-documento {
-        width: 100%;
-        min-height: auto;
-        margin: 0;
-        padding: 0;
-        box-shadow: none;
+        width: 100% !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .tabela-responsiva {
+        overflow: visible !important;
+    }
+
+    .tabela-padrao {
+        min-width: 100% !important;
     }
 
     .area-imagem-passo.sem-imagem {

@@ -1,10 +1,10 @@
-import os
 import logging
+import os
 from dotenv import load_dotenv
-from flask import Flask, render_template, redirect, session, url_for
-from flask_wtf.csrf import CSRFProtect
+from flask import Flask, redirect, render_template, session, url_for
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from flask_wtf.csrf import CSRFProtect
 
 # Importação dos módulos operacionais (Blueprints)
 from calculos_banco_lavra import lavra_bp
@@ -20,7 +20,7 @@ load_dotenv()
 
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("mineracore")
 
@@ -28,13 +28,13 @@ try:
     from gerador_pro import gerador_pro_bp
 except ImportError as erro_importacao:
     gerador_pro_bp = None
-    logger.warning(f"Módulo gerador_pro não carregado: {erro_importacao}")
+    logger.warning("Módulo gerador_pro não carregado: %s", erro_importacao)
 
 csrf = CSRFProtect()
 limiter = Limiter(
     key_func=get_remote_address,
     default_limits=["200 per hour", "60 per minute"],
-    storage_uri="memory://"
+    storage_uri="memory://",
 )
 
 CHAVES_SESSAO_SIMULACAO = (
@@ -84,6 +84,7 @@ def create_app() -> Flask:
 
     if gerador_pro_bp is not None:
         blueprints.append(gerador_pro_bp)
+        logger.info("Blueprint gerador_pro registrado em /gerador-pro.")
 
     for bp in blueprints:
         app.register_blueprint(bp)
@@ -152,7 +153,7 @@ def create_app() -> Flask:
     # Tratamento Padronizado de Erros
     # ---------------------------------------------------------
     @app.errorhandler(404)
-    def pagina_nao_encontrada(erro):
+    def pagina_nao_encontrada(_erro):
         return redirect(url_for("dashboard"))
 
     return app

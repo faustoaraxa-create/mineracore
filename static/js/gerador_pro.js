@@ -7,13 +7,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const botaoLimparFormulario = document.getElementById('botaoLimparFormulario');
     const campoDataDocumento = document.getElementById('dataDocumento');
 
-    campoDataDocumento.valueAsDate = new Date();
+    if (campoDataDocumento) {
+        campoDataDocumento.valueAsDate = new Date();
+    }
+
+    function ajustarAlturaTextarea(textarea) {
+        textarea.style.height = 'auto';
+        textarea.style.height = `${textarea.scrollHeight}px`;
+    }
+
+    function ajustarTodosTextareas() {
+        document.querySelectorAll('textarea').forEach((textarea) => {
+            if (textarea.value.trim() !== '') {
+                ajustarAlturaTextarea(textarea);
+            }
+        });
+    }
 
     function renumerarPassos() {
         const cartoesPassos = containerPassos.querySelectorAll('.cartao-passo');
         cartoesPassos.forEach((cartao, indice) => {
             const tituloPasso = cartao.querySelector('.numero-passo');
-            tituloPasso.textContent = `Passo ${indice + 1}`;
+            if (tituloPasso) {
+                tituloPasso.textContent = `Passo ${indice + 1}`;
+            }
         });
     }
 
@@ -30,15 +47,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="campos-texto-passo">
                     <div class="grupo-campo">
                         <label>Descrição da Ação (O que e como fazer):</label>
-                        <textarea rows="2" placeholder="Descreva a ação detalhada desta etapa...">${descricaoInicial}</textarea>
+                        <textarea rows="2" autocapitalize="sentences" placeholder="Descreva a ação detalhada desta etapa...">${descricaoInicial}</textarea>
                     </div>
                     <div class="grupo-campo margem-topo">
                         <label>Ponto de Atenção / Critério de Verificação:</label>
-                        <input type="text" value="${pontoAtencaoInicial}" placeholder="Ex: Verificar pressão, conferir alinhamento, confirmar via rádio...">
+                        <input type="text" value="${pontoAtencaoInicial}" autocapitalize="sentences" placeholder="Ex: Verificar pressão, conferir alinhamento, confirmar via rádio...">
                     </div>
                 </div>
                 <div class="area-imagem-passo sem-imagem">
-                    <label class="nao-imprimir" style="font-size: 10px; color: #475569; margin-bottom: 4px;">Foto / Ilustração (Opcional)</label>
+                    <label class="nao-imprimir rotulo-imagem-passo">Foto / Ilustração (Opcional)</label>
                     <input type="file" accept="image/*" class="nao-imprimir input-imagem">
                     <img class="preview-imagem" alt="Imagem do passo">
                 </div>
@@ -79,10 +96,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function adicionarLinhaRisco() {
         const linha = document.createElement('tr');
         linha.innerHTML = `
-            <td><textarea rows="2" placeholder="Ex: Queda de material / Ponto de prensamento..."></textarea></td>
-            <td><textarea rows="2" placeholder="Ex: Manter distância segura, realizar bloqueio..."></textarea></td>
-            <td><textarea rows="2" placeholder="Ex: Paralisar atividade imediatamente e acionar supervisão..."></textarea></td>
-            <td class="nao-imprimir" style="text-align: center;">
+            <td><textarea rows="2" autocapitalize="sentences" placeholder="Ex: Queda de material / Ponto de prensamento..."></textarea></td>
+            <td><textarea rows="2" autocapitalize="sentences" placeholder="Ex: Manter distância segura, realizar bloqueio..."></textarea></td>
+            <td><textarea rows="2" autocapitalize="sentences" placeholder="Ex: Paralisar atividade imediatamente e acionar supervisão..."></textarea></td>
+            <td class="celula-acao nao-imprimir">
                 <button type="button" class="botao-remover">X</button>
             </td>
         `;
@@ -97,28 +114,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('input', (evento) => {
         if (evento.target.tagName.toLowerCase() === 'textarea') {
-            evento.target.style.height = 'auto';
-            evento.target.style.height = evento.target.scrollHeight + 'px';
+            ajustarAlturaTextarea(evento.target);
         }
     });
+
+    window.addEventListener('resize', ajustarTodosTextareas);
 
     botaoAdicionarPasso.addEventListener('click', () => adicionarNovoPasso());
     botaoAdicionarRisco.addEventListener('click', () => adicionarLinhaRisco());
 
     botaoGerarDocumento.addEventListener('click', () => {
+        ajustarTodosTextareas();
         window.print();
     });
 
     botaoLimparFormulario.addEventListener('click', () => {
         if (confirm('Deseja realmente limpar todos os campos do procedimento?')) {
-            document.querySelectorAll('input[type="text"], textarea').forEach(campo => {
+            document.querySelectorAll('input[type="text"], textarea').forEach((campo) => {
                 campo.value = '';
                 if (campo.tagName.toLowerCase() === 'textarea') {
                     campo.style.height = 'auto';
                 }
             });
-            document.getElementById('revisaoDocumento').value = '00';
-            campoDataDocumento.valueAsDate = new Date();
+            const campoRevisao = document.getElementById('revisaoDocumento');
+            if (campoRevisao) {
+                campoRevisao.value = '00';
+            }
+            if (campoDataDocumento) {
+                campoDataDocumento.valueAsDate = new Date();
+            }
             containerPassos.innerHTML = '';
             corpoTabelaRiscos.innerHTML = '';
             adicionarNovoPasso();
