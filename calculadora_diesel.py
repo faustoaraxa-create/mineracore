@@ -8,22 +8,26 @@ PORTES_EQUIPAMENTOS = {
     "vocacional_pesado": {
         "nome": "Vocacional Pesado 6x4 / 8x4 (380 – 500 HP)",
         "potencia_hp": 440,
-        "faixa_torque": "1.100 – 1.400 RPM",
+        "capacidade_tanque": 400,
+        "regime_info": "Vocacional: faixa econômica entre 1.100 e 1.450 RPM.",
     },
     "articulado": {
         "nome": "Caminhão Articulado 30t – 45t (400 – 520 HP)",
         "potencia_hp": 470,
-        "faixa_torque": "1.100 – 1.350 RPM",
+        "capacidade_tanque": 550,
+        "regime_info": "Articulado: operação nominal entre 1.300 e 1.800 RPM.",
     },
     "fora_estrada_medio": {
         "nome": "Fora de Estrada 60t – 100t (750 – 1.150 HP)",
         "potencia_hp": 1000,
-        "faixa_torque": "1.200 – 1.450 RPM",
+        "capacidade_tanque": 1100,
+        "regime_info": "Fora de Estrada (~2.000 RPM contínuo): mantenha Rotação Nominal — Padrão (0%) ou Modo Eco (-10%).",
     },
     "fora_estrada_grande": {
         "nome": "Fora de Estrada > 130t (1.350 – 1.600 HP)",
         "potencia_hp": 1450,
-        "faixa_torque": "1.200 – 1.400 RPM",
+        "capacidade_tanque": 1900,
+        "regime_info": "Fora de Estrada Grande Porte (~2.000 RPM contínuo): mantenha Rotação Nominal — Padrão (0%) ou Modo Eco (-10%).",
     },
 }
 
@@ -35,18 +39,29 @@ class CalculadoraConsumoDiesel:
     e consolida frotas completas de lavra.
     """
 
-    CONSUMO_ESPECIFICO_PADRAO = 0.22  # Litros por HP·hora em regime padrão
+    CONSUMO_ESPECIFICO_PADRAO = 0.18  # Litros por HP·hora em regime padrão
     RESERVA_SEGURANCA_TANQUE = 0.40   # Reserva operacional recomendada de 40%
     FATOR_UTILIZACAO_TANQUE = 0.60    # 60% de volume útil consumido entre paradas
 
-    # Multiplicadores conforme a faixa de rotação / torque em que o motor opera
     FATORES_ROTACAO = {
-        "economica": 0.90,     # Faixa de pico de torque (menor consumo específico)
-        "normal": 1.00,        # Regime padrão de operação
-        "alta_rotacao": 1.15,  # Sobre-giro / fora da faixa econômica
+        "economica": 0.90,     # Rotação Econômica / Modo Eco (-10%)
+        "normal": 1.00,        # Rotação Nominal — Padrão (0%)
+        "alta_rotacao": 1.15,  # Rotação Alto Giro (+15%)
     }
 
-    # Percentual médio da potência HP consumido por hora em marcha lenta (idle)
+    ROTULOS_ROTACAO = {
+        "economica": "Operando em Rotação Econômica / Modo Eco (-10%)",
+        "normal": "Operando em Rotação Nominal — Padrão (0%)",
+        "alta_rotacao": "Operando em Rotação Alto Giro (+15%)",
+    }
+
+    SEVERIDADES_CICLO = {
+        0.35: "Leve (35%)",
+        0.50: "Média (50%)",
+        0.65: "Severa (65%)",
+        0.80: "Muito Severa (80%)",
+    }
+
     FATOR_IDLE_COM_AC = 0.024  # ~2,4% da potência HP em L/h (com ar-condicionado ligado)
     FATOR_IDLE_SEM_AC = 0.017  # ~1,7% da potência HP em L/h (sem ar-condicionado)
 
@@ -60,7 +75,6 @@ class CalculadoraConsumoDiesel:
         horas_operacao: float,
         capacidade_tanque: float,
         preco_diesel: float,
-        # Parâmetros opcionais novos (mantêm retrocompatibilidade se omitidos)
         regime_rotacao: str = "normal",
         horas_marcha_lenta: float = 0.0,
         ar_condicionado: bool = True,
@@ -85,6 +99,15 @@ class CalculadoraConsumoDiesel:
         """Formata números no padrão brasileiro (ex: 1.250,50)."""
         texto = f"{valor:,.{casas}f}"
         return texto.replace(",", "X").replace(".", ",").replace("X", ".")
+
+    def obter_rotulo_severidade(self) -> str:
+        """Retorna a classificação textual da severidade do ciclo."""
+        if self.consumo_manual > 0:
+            return "Telemetria Manual"
+        chave = round(self.fator_carga, 2)
+        if chave in self.SEVERIDADES_CICLO:
+            return self.SEVERIDADES_CICLO[chave]
+        return f"Personalizada ({int(round(self.fator_carga * 100))}%)"
 
     def calcular_consumo_unitario_lh(self) -> float:
         """Calcula o consumo horário em operação produtiva (L/h) de 1 máquina."""
@@ -113,23 +136,35 @@ class CalculadoraConsumoDiesel:
 
     def gerar_item_frota(self) -> dict:
         """Retorna os valores numéricos brutos e formatados de um item/grupo da frota."""
-        # 1. Consumo em operação produtiva
         consumo_unitario_lh = self.calcular_consumo_unitario_lh()
         consumo_grupo_lh = consumo_unitario_lh * self.quantidade
         litros_operacao = consumo_grupo_lh * self.horas_operacao
+        custo_operacao = litros_operacao * self.preco_diesel
 
-        # 2. Consumo em marcha lenta (parado ligado)
+        if self.consumo_manual > 0:
+            fator_atual = self.FATORES_ROTACAO.get(self.regime_rotacao, 1.00)
+            consumo_base_neutro = self.consumo_manual / fator_atual
+        else:
+            consumo_base_neutro = self.potencia_hp * self.fator_carga * self.CONSUMO_ESPECIFICO_PADRAO
+
+        litros_op_economica = (
+            consumo_base_neutro * self.FATORES_ROTACAO["economica"] * self.quantidade * self.horas_operacao
+        )
+        litros_op_alta = (
+            consumo_base_neutro * self.FATORES_ROTACAO["alta_rotacao"] * self.quantidade * self.horas_operacao
+        )
+        custo_op_economica = litros_op_economica * self.preco_diesel
+        custo_op_alta = litros_op_alta * self.preco_diesel
+
         consumo_idle_unitario_lh = self.calcular_consumo_idle_unitario_lh()
         consumo_idle_grupo_lh = consumo_idle_unitario_lh * self.quantidade
         litros_idle = consumo_idle_grupo_lh * self.horas_marcha_lenta
 
-        # 3. Totais consolidados do grupo (operação + marcha lenta)
         litros_totais = litros_operacao + litros_idle
         custo_hora = consumo_grupo_lh * self.preco_diesel
         custo_idle = litros_idle * self.preco_diesel
         custo_total = litros_totais * self.preco_diesel
 
-        # 4. Autonomia baseada no consumo médio real do motor (considerando tempo parado ligado)
         horas_motor_totais = self.horas_operacao + self.horas_marcha_lenta
         if horas_motor_totais > 0:
             consumo_medio_unitario_lh = (
@@ -146,22 +181,20 @@ class CalculadoraConsumoDiesel:
             qtd_abastecimentos,
         ) = self.calcular_autonomia(consumo_medio_unitario_lh)
 
-        # Rótulo amigável do regime aplicado
-        rotulos_rpm = {
-            "economica": "Faixa Econômica",
-            "normal": "Padrão",
-            "alta_rotacao": "Alta Rotação",
-        }
+        severidade_texto = self.obter_rotulo_severidade()
         if self.consumo_manual > 0:
+            rotacao_texto = "Consumo real informado manualmente"
             regime_texto = "Manual"
         else:
-            regime_texto = f"{int(round(self.fator_carga * 100))}% ({rotulos_rpm[self.regime_rotacao]})"
+            rotacao_texto = self.ROTULOS_ROTACAO[self.regime_rotacao]
+            regime_texto = f"Severidade {severidade_texto} · {rotacao_texto}"
 
         return {
-            # Valores numéricos puros (usados na consolidação e futuros salvamentos em banco)
             "equipamento": self.equipamento,
             "quantidade": self.quantidade,
             "potencia_hp": self.potencia_hp,
+            "severidade_texto": severidade_texto,
+            "rotacao_texto": rotacao_texto,
             "regime_texto": regime_texto,
             "regime_rotacao": self.regime_rotacao,
             "horas_operacao": self.horas_operacao,
@@ -171,8 +204,15 @@ class CalculadoraConsumoDiesel:
             "preco_diesel": self.preco_diesel,
             "consumo_unitario_lh_num": consumo_unitario_lh,
             "consumo_grupo_lh_num": consumo_grupo_lh,
+            "consumo_medio_unitario_lh_num": consumo_medio_unitario_lh,
             "consumo_idle_unitario_lh_num": consumo_idle_unitario_lh,
+            "consumo_idle_grupo_lh_num": consumo_idle_grupo_lh,
             "litros_operacao_num": litros_operacao,
+            "custo_operacao_num": custo_operacao,
+            "litros_op_economica_num": litros_op_economica,
+            "litros_op_alta_num": litros_op_alta,
+            "custo_op_economica_num": custo_op_economica,
+            "custo_op_alta_num": custo_op_alta,
             "litros_idle_num": litros_idle,
             "litros_totais_num": litros_totais,
             "custo_hora_num": custo_hora,
@@ -180,13 +220,15 @@ class CalculadoraConsumoDiesel:
             "custo_total_num": custo_total,
             "volume_abastecimento_num": volume_util_abastecimento,
             "volume_reserva_num": volume_reserva,
-            # Valores formatados para exibição direta no HTML
             "consumo_unitario_lh": self.formatar_br(consumo_unitario_lh, 2),
             "consumo_grupo_lh": self.formatar_br(consumo_grupo_lh, 2),
+            "consumo_medio_unitario_lh": self.formatar_br(consumo_medio_unitario_lh, 2),
             "consumo_idle_unitario_lh": self.formatar_br(consumo_idle_unitario_lh, 2),
+            "consumo_idle_grupo_lh": self.formatar_br(consumo_idle_grupo_lh, 2),
             "litros_operacao": self.formatar_br(litros_operacao, 2),
             "litros_idle": self.formatar_br(litros_idle, 2),
             "litros_totais": self.formatar_br(litros_totais, 2),
+            "custo_hora": self.formatar_br(custo_hora, 2),
             "custo_idle": self.formatar_br(custo_idle, 2),
             "custo_total": self.formatar_br(custo_total, 2),
             "autonomia_horas": self.formatar_br(autonomia_horas, 1),
@@ -195,13 +237,57 @@ class CalculadoraConsumoDiesel:
         }
 
     @classmethod
+    def enriquecer_itens_comparativo(cls, lista_itens: list) -> list:
+        """Adiciona média horária total e variação percentual vs. 1ª linha simulada."""
+        if not lista_itens:
+            return []
+
+        base_litros = lista_itens[0]["litros_totais_num"]
+        itens_enriquecidos = []
+
+        for idx, item in enumerate(lista_itens):
+            copia = dict(item)
+            horas_motor = copia["horas_operacao"] + copia["horas_marcha_lenta"]
+            if "consumo_medio_unitario_lh" not in copia:
+                media_lh = (
+                    copia["litros_totais_num"] / (copia["quantidade"] * horas_motor)
+                    if (copia["quantidade"] * horas_motor) > 0
+                    else copia["consumo_unitario_lh_num"]
+                )
+                copia["consumo_medio_unitario_lh"] = cls.formatar_br(media_lh, 2)
+
+            if len(lista_itens) > 1:
+                if idx == 0:
+                    copia["comparativo_texto"] = "Linha base"
+                    copia["comparativo_classe"] = "comp-base"
+                else:
+                    diff_l = copia["litros_totais_num"] - base_litros
+                    diff_pct = (diff_l / base_litros * 100.0) if base_litros > 0 else 0.0
+                    sinal = "+" if diff_l > 0 else ""
+                    copia["comparativo_texto"] = (
+                        f"{sinal}{cls.formatar_br(diff_l, 2)} L ({sinal}{cls.formatar_br(diff_pct, 1)}%) vs. 1ª linha"
+                    )
+                    copia["comparativo_classe"] = (
+                        "comp-up" if diff_l > 0 else ("comp-down" if diff_l < 0 else "comp-base")
+                    )
+            else:
+                copia["comparativo_texto"] = ""
+                copia["comparativo_classe"] = ""
+
+            itens_enriquecidos.append(copia)
+
+        return itens_enriquecidos
+
+    @classmethod
     def consolidar_frota(cls, lista_itens: list, produtividade_th: float = 0.0) -> dict | None:
-        """Soma todos os equipamentos cadastrados na frente e calcula os KPIs globais."""
+        """Soma todos os equipamentos cadastrados na frente e calcula os totais."""
         if not lista_itens:
             return None
 
         total_maquinas = sum(item["quantidade"] for item in lista_itens)
         consumo_frota_lh = sum(item["consumo_grupo_lh_num"] for item in lista_itens)
+        consumo_idle_frota_lh = sum(item.get("consumo_idle_grupo_lh_num", 0.0) for item in lista_itens)
+        litros_operacao_totais = sum(item.get("litros_operacao_num", 0.0) for item in lista_itens)
         litros_idle_totais = sum(item.get("litros_idle_num", 0.0) for item in lista_itens)
         litros_totais = sum(item["litros_totais_num"] for item in lista_itens)
         custo_hora = sum(item["custo_hora_num"] for item in lista_itens)
@@ -209,15 +295,10 @@ class CalculadoraConsumoDiesel:
         custo_total = sum(item["custo_total_num"] for item in lista_itens)
         total_paradas_comboio = sum(item["qtd_abastecimentos"] * item["quantidade"] for item in lista_itens)
 
-        # Percentual do diesel total gasto exclusivamente em marcha lenta
         percentual_idle = (litros_idle_totais / litros_totais * 100.0) if litros_totais > 0 else 0.0
 
-        # Indicadores por tonelada considerando o consumo real total (operação + marcha lenta)
-        horas_op_total_frota = sum(
-            item["horas_operacao"] * item["quantidade"] for item in lista_itens
-        )
-        toneladas_totais = produtividade_th * (
-            max((item["horas_operacao"] for item in lista_itens), default=0.0)
+        toneladas_totais = produtividade_th * max(
+            (item["horas_operacao"] for item in lista_itens), default=0.0
         )
 
         if produtividade_th > 0 and toneladas_totais > 0 and litros_totais > 0:
@@ -234,6 +315,8 @@ class CalculadoraConsumoDiesel:
             "total_grupos": len(lista_itens),
             "total_maquinas": total_maquinas,
             "consumo_frota_lh": cls.formatar_br(consumo_frota_lh, 2),
+            "consumo_idle_frota_lh": cls.formatar_br(consumo_idle_frota_lh, 2),
+            "litros_operacao_totais": cls.formatar_br(litros_operacao_totais, 2),
             "litros_idle_totais": cls.formatar_br(litros_idle_totais, 2),
             "litros_totais": cls.formatar_br(litros_totais, 2),
             "percentual_idle": cls.formatar_br(percentual_idle, 1),
@@ -258,63 +341,74 @@ def _ler_float(campo: str, padrao: float = 0.0) -> float:
         return padrao
 
 
+def _processar_post_diesel(chave_lista: str, chave_prod: str, chave_preco: str, chave_horas: str) -> None:
+    """Processa o envio do formulário mantendo as sessões das duas páginas totalmente isoladas."""
+    lista_frota = session.get(chave_lista, [])
+    acao = request.form.get("acao", "adicionar")
+
+    if acao == "atualizar_producao":
+        session[chave_prod] = _ler_float("produtividade_global", 0.0)
+        return
+
+    equipamento = request.form.get("equipamento", "").strip()
+    quantidade = int(_ler_float("quantidade", 1))
+    potencia_hp = _ler_float("potencia_hp", 0.0)
+    fator_carga = _ler_float("fator_carga", 0.50)
+    consumo_manual = _ler_float("consumo_manual", 0.0)
+    horas_operacao = _ler_float("horas_operacao", 12.0)
+    capacidade_tanque = _ler_float("capacidade_tanque", 600.0)
+    preco_diesel = _ler_float("preco_diesel", 6.15)
+    prod_form = _ler_float("producao_ton", 0.0)
+
+    regime_rotacao = request.form.get("regime_rotacao", "normal").strip()
+    horas_marcha_lenta = _ler_float("horas_marcha_lenta", 0.0)
+    ar_condicionado = request.form.get("ar_condicionado") == "sim"
+    consumo_idle_manual = _ler_float("consumo_idle_manual", 0.0)
+
+    if prod_form > 0:
+        session[chave_prod] = prod_form
+
+    session[chave_preco] = preco_diesel
+    session[chave_horas] = horas_operacao
+
+    if equipamento and (potencia_hp > 0 or consumo_manual > 0):
+        calc = CalculadoraConsumoDiesel(
+            equipamento=equipamento,
+            quantidade=quantidade,
+            potencia_hp=potencia_hp,
+            fator_carga=fator_carga,
+            consumo_manual=consumo_manual,
+            horas_operacao=horas_operacao,
+            capacidade_tanque=capacidade_tanque,
+            preco_diesel=preco_diesel,
+            regime_rotacao=regime_rotacao,
+            horas_marcha_lenta=horas_marcha_lenta,
+            ar_condicionado=ar_condicionado,
+            consumo_idle_manual=consumo_idle_manual,
+        )
+        lista_frota.append(calc.gerar_item_frota())
+        session[chave_lista] = lista_frota
+
+
+# =====================================================================
+# ROTA ORIGINAL (Mantida intacta para integração com o restante do sistema)
+# =====================================================================
+
 @diesel_bp.route("/consumo_diesel", methods=["GET", "POST"])
 def consumo_diesel():
+    if request.method == "POST":
+        _processar_post_diesel(
+            chave_lista="lista_frota_diesel",
+            chave_prod="produtividade_diesel_th",
+            chave_preco="ultimo_preco_diesel",
+            chave_horas="ultimas_horas_diesel",
+        )
+        return redirect(url_for("diesel_bp.consumo_diesel"))
+
     lista_frota = session.get("lista_frota_diesel", [])
     produtividade_salva = session.get("produtividade_diesel_th", 0.0)
     ultimo_preco = session.get("ultimo_preco_diesel", 6.15)
     ultimas_horas = session.get("ultimas_horas_diesel", 12.0)
-
-    if request.method == "POST":
-        acao = request.form.get("acao", "adicionar")
-
-        # Atualiza apenas a produtividade global da frente sem precisar cadastrar máquina
-        if acao == "atualizar_producao":
-            produtividade_salva = _ler_float("produtividade_global", 0.0)
-            session["produtividade_diesel_th"] = produtividade_salva
-        else:
-            equipamento = request.form.get("equipamento", "").strip()
-            quantidade = int(_ler_float("quantidade", 1))
-            potencia_hp = _ler_float("potencia_hp", 0.0)
-            fator_carga = _ler_float("fator_carga", 0.50)
-            consumo_manual = _ler_float("consumo_manual", 0.0)
-            horas_operacao = _ler_float("horas_operacao", 12.0)
-            capacidade_tanque = _ler_float("capacidade_tanque", 600.0)
-            preco_diesel = _ler_float("preco_diesel", 6.15)
-            prod_form = _ler_float("producao_ton", 0.0)
-
-            # Leitura dos novos campos opcionais (faixa de rotação e marcha lenta)
-            regime_rotacao = request.form.get("regime_rotacao", "normal").strip()
-            horas_marcha_lenta = _ler_float("horas_marcha_lenta", 0.0)
-            ar_condicionado = request.form.get("ar_condicionado", "sim") == "sim"
-            consumo_idle_manual = _ler_float("consumo_idle_manual", 0.0)
-
-            if prod_form > 0:
-                produtividade_salva = prod_form
-                session["produtividade_diesel_th"] = produtividade_salva
-
-            session["ultimo_preco_diesel"] = preco_diesel
-            session["ultimas_horas_diesel"] = horas_operacao
-            ultimo_preco = preco_diesel
-            ultimas_horas = horas_operacao
-
-            if equipamento and (potencia_hp > 0 or consumo_manual > 0):
-                calc = CalculadoraConsumoDiesel(
-                    equipamento=equipamento,
-                    quantidade=quantidade,
-                    potencia_hp=potencia_hp,
-                    fator_carga=fator_carga,
-                    consumo_manual=consumo_manual,
-                    horas_operacao=horas_operacao,
-                    capacidade_tanque=capacidade_tanque,
-                    preco_diesel=preco_diesel,
-                    regime_rotacao=regime_rotacao,
-                    horas_marcha_lenta=horas_marcha_lenta,
-                    ar_condicionado=ar_condicionado,
-                    consumo_idle_manual=consumo_idle_manual,
-                )
-                lista_frota.append(calc.gerar_item_frota())
-                session["lista_frota_diesel"] = lista_frota
 
     consolidado = CalculadoraConsumoDiesel.consolidar_frota(lista_frota, produtividade_salva)
 
@@ -345,3 +439,55 @@ def limpar_diesel():
     session.pop("dados_diesel", None)
     session.pop("resultado_diesel", None)
     return redirect(url_for("diesel_bp.consumo_diesel"))
+
+
+# =====================================================================
+# NOVA PÁGINA: Simulador Avançado de Diesel (RPM, Marcha Lenta e Frota)
+# =====================================================================
+
+@diesel_bp.route("/simulador_diesel", methods=["GET", "POST"])
+def simulador_diesel():
+    if request.method == "POST":
+        _processar_post_diesel(
+            chave_lista="sim_diesel_lista",
+            chave_prod="sim_diesel_produtividade",
+            chave_preco="sim_diesel_preco",
+            chave_horas="sim_diesel_horas",
+        )
+        return redirect(url_for("diesel_bp.simulador_diesel"))
+
+    lista_simulador = session.get("sim_diesel_lista", [])
+    produtividade_salva = session.get("sim_diesel_produtividade", 0.0)
+    ultimo_preco = session.get("sim_diesel_preco", 6.15)
+    ultimas_horas = session.get("sim_diesel_horas", 12.0)
+
+    consolidado = CalculadoraConsumoDiesel.consolidar_frota(lista_simulador, produtividade_salva)
+    lista_detalhada = CalculadoraConsumoDiesel.enriquecer_itens_comparativo(lista_simulador)
+    preco_diesel_br = CalculadoraConsumoDiesel.formatar_br(ultimo_preco, 2)
+
+    return render_template(
+        "simulador_diesel.html",
+        lista_frota=lista_detalhada,
+        consolidado=consolidado,
+        portes_equipamentos=PORTES_EQUIPAMENTOS,
+        produtividade_th=produtividade_salva if produtividade_salva > 0 else "",
+        ultimo_preco=ultimo_preco,
+        preco_diesel_br=preco_diesel_br,
+        ultimas_horas=ultimas_horas,
+    )
+
+
+@diesel_bp.route("/simulador_diesel/remover/<int:indice>", methods=["POST"])
+def remover_item_simulador_diesel(indice: int):
+    lista_simulador = session.get("sim_diesel_lista", [])
+    if 0 <= indice < len(lista_simulador):
+        lista_simulador.pop(indice)
+        session["sim_diesel_lista"] = lista_simulador
+    return redirect(url_for("diesel_bp.simulador_diesel"))
+
+
+@diesel_bp.route("/simulador_diesel/limpar")
+def limpar_simulador_diesel():
+    session.pop("sim_diesel_lista", None)
+    session.pop("sim_diesel_produtividade", None)
+    return redirect(url_for("diesel_bp.simulador_diesel"))

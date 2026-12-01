@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Consumo de Diesel | MineraCore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/simulador_diesel.css') }}">
+</head>
+<body>
+    <script type="application/json" id="portes-equipamentos-data">
+        {{ portes_equipamentos | tojson }}
+    </script>
+
+    <header class="topbar no-print">
+        <div class="topbar-container">
+            <div class="brand">
+                <span class="brand-badge">MINERACORE</span>
+                <div>
+                    <h1>Simulador Operacional de Diesel</h1>
+                    <p>Consumo em Operação, Marcha Lenta (Idle), Autonomia e Custo da Frota</p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button type="button" class="btn btn-outline" id="btn-abrir-metodologia">
+                    Guia Técnico &amp; Fórmulas
+                </button>
+                <button type="button" class="btn btn-outline" id="btn-imprimir">
+                    Imprimir / PDF
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                    Voltar ao Dashboard
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cabeçalho exclusivo para Impressão / PDF -->
+    <section class="print-header">
+        <div class="print-header-left">
+            <span class="print-brand-tag">MINERACORE · ENGENHARIA E OPERAÇÃO DE MINA</span>
+            <h2>Relatório de Consumo e Eficiência de Diesel</h2>
+            <p>Simulação Operacional de Frota — Operação Produtiva, Marcha Lenta (Idle) e Autonomia</p>
+        </div>
+        <div class="print-header-right">
+            <div><strong>Emissão:</strong> <span id="print-data-emissao">--/--/---- --:--</span></div>
+            <div><strong>Diesel Base:</strong> R$ {{ preco_diesel_br }}/L</div>
+            {% if consolidado %}
+            <div><strong>Frota:</strong> {{ consolidado.total_maquinas }} máquina(s)</div>
+            {% endif %}
+        </div>
+    </section>
+
+    <main class="container">
+        <!-- Formulário de Cadastro de Frota -->
+        <section class="card no-print">
+            <div class="card-header">
+                <h2>Adicionar Equipamento ou Grupo de Frota</h2>
+                <span class="badge-info">Base calibrada para ciclo de mina (0,18 L/HP·h)</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('diesel_bp.simulador_diesel') }}" id="form-simulador-diesel">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="acao" value="adicionar">
+
+                <!-- Linha 1: Porte, Modelo e Quantidade -->
+                <div class="form-grid grid-3">
+                    <div class="form-group">
+                        <label for="seletor_porte">Porte / Categoria (Preenchimento Rápido)</label>
+                        <select id="seletor_porte" name="seletor_porte">
+                            <option value="">-- Selecione para preencher HP e Tanque --</option>
+                            {% for chave, dados in portes_equipamentos.items() %}
+                            <option value="{{ chave }}">{{ dados.nome }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="hint" id="hint-regime-rpm">
+                            Preenchimento opcional para agilizar potência (HP) e tanque.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="equipamento">Modelo / Identificação do Equipamento *</label>
+                        <input
+                            type="text"
+                            id="equipamento"
+                            name="equipamento"
+                            placeholder="Ex: CAT 777F, Axor 4144, Sany SKT90S..."
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantidade">Quantidade de Máquinas *</label>
+                        <input
+                            type="number"
+                            id="quantidade"
+                            name="quantidade"
+                            min="1"
+                            step="1"
+                            value="1"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- Linha 2: Potência, Severidade do Ciclo, Regime de Rotação e Tanque -->
+                <div class="form-grid grid-4">
+                    <div class="form-group">
+                        <label for="potencia_hp">Potência do Motor (HP) *</label>
+                        <input
+                            type="number"
+                            id="potencia_hp"
+                            name="potencia_hp"
+                            min="1"
+                            step="1"
+                            placeholder="Ex: 1000"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fator_carga">Severidade do Ciclo (Pista / Rampa / Carga) *</label>
+                        <select id="fator_carga" name="fator_carga">
+                            <option value="0.35">Leve (35%) — Pista plana / pouco aclive</option>
+                            <option value="0.50" selected>Média (50%) — Ciclo padrão de mina</option>
+                            <option value="0.65">Severa (65%) — Rampas longas carregado</option>
+                            <option value="0.80">Muito Severa (80%) — Aclive contínuo pesado</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regime_rotacao">Regime de Rotação (Condução do Motor) *</label>
+                        <select id="regime_rotacao" name="regime_rotacao">
+                            <option value="economica">Operando em Rotação Econômica / Modo Eco (-10%)</option>
+                            <option value="normal" selected>Operando em Rotação Nominal — Padrão (0%)</option>
+                            <option value="alta_rotacao">Operando em Rotação Alto Giro (+15%)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="capacidade_tanque">Capacidade do Tanque (Litros)</label>
+                        <input
+                            type="number"
+                            id="capacidade_tanque"
+                            name="capacidade_tanque"
+                            min="0"
+                            step="10"
+                            value="600"
+                        >
+                    </div>
+                </div>
+
+                <!-- Linha 3: Horas Produtivas, Marcha Lenta, Preço e Ar-Condicionado -->
+                <div class="form-grid grid-4">
+                    <div class="form-group">
+                        <label for="horas_operacao">Horas em Operação (h) *</label>
+                        <input
+                            type="number"
+                            id="horas_operacao"
+                            name="horas_operacao"
+                            min="0"
+                            step="0.1"
+                            value="{{ ultimas_horas }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="horas_marcha_lenta">Horas em Marcha Lenta / Fila (h)</label>
+                        <input
+                            type="number"
+                            id="horas_marcha_lenta"
+                            name="horas_marcha_lenta"
+                            min="0"
+                            step="0.1"
+                            value="1.5"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="preco_diesel">Preço do Diesel (R$/L) *</label>
+                        <input
+                            type="number"
+                            id="preco_diesel"
+                            name="preco_diesel"
+                            min="0.01"
+                            step="0.01"
+                            value="{{ ultimo_preco }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label" for="ar_condicionado">
+                            <input
+                                type="checkbox"
+                                id="ar_condicionado"
+                                name="ar_condicionado"
+                                value="sim"
+                                checked
+                            >
+                            <span>Ar-condicionado ligado na marcha lenta</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Sobrescritas Manuais Opcionais -->
+                <details class="manual-override">
+                    <summary>Informar médias reais de telemetria / computador de bordo (opcional)</summary>
+                    <div class="form-grid grid-3 override-body">
+                        <div class="form-group">
+                            <label for="consumo_manual">Consumo Real em Operação (L/h unitário)</label>
+                            <input
+                                type="number"
+                                id="consumo_manual"
+                                name="consumo_manual"
+                                min="0"
+                                step="0.1"
+                                placeholder="Opcional"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="consumo_idle_manual">Consumo Real em Marcha Lenta (L/h unitário)</label>
+                            <input
+                                type="number"
+                                id="consumo_idle_manual"
+                                name="consumo_idle_manual"
+                                min="0"
+                                step="0.1"
+                                placeholder="Opcional"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="producao_ton">Produtividade da Frente (t/h)</label>
+                            <input
+                                type="number"
+                                id="producao_ton"
+                                name="producao_ton"
+                                min="0"
+                                step="1"
+                                value="{{ produtividade_th }}"
+                                placeholder="Opcional para L/t e R$/t"
+                            >
+                        </div>
+                    </div>
+                </details>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        + Adicionar à Simulação
+                    </button>
+                    {% if lista_frota %}
+                    <a href="{{ url_for('diesel_bp.limpar_simulador_diesel') }}" class="btn btn-danger-outline" id="btn-limpar-frota">
+                        Limpar Simulação
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </section>
+
+        {% if consolidado %}
+        <!-- Barra Opcional de Produtividade da Frente -->
+        <section class="card produtividade-bar no-print">
+            <form method="POST" action="{{ url_for('diesel_bp.simulador_diesel') }}" class="prod-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="acao" value="atualizar_producao">
+                <div class="prod-info">
+                    <strong>Calcular Custo por Tonelada (L/t e R$/t):</strong>
+                    <span>
+                        Informe a produtividade horária da frente para ratear o diesel total.
+                        {% if consolidado.litros_por_ton %}
+                        <strong class="prod-result-inline">
+                            Resultado ({{ consolidado.produtividade_th }} t/h): {{ consolidado.litros_por_ton }} L/t · R$ {{ consolidado.custo_por_ton }}/t
+                        </strong>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="prod-controls">
+                    <input
+                        type="number"
+                        name="produtividade_global"
+                        min="0"
+                        step="1"
+                        value="{{ produtividade_th }}"
+                        placeholder="Ex: 1200 t/h"
+                    >
+                    <button type="submit" class="btn btn-secondary">Aplicar t/h</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Tabela Detalhada por Equipamento -->
+        <section class="card report-card">
+            <div class="card-header">
+                <h2>Detalhamento por Equipamento, Severidade e Rotação</h2>
+                <span class="badge-info">Total Diesel = Operação + Marcha Lenta</span>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Equipamento</th>
+                            <th>Qtd</th>
+                            <th>Severidade &amp; Rotação de Operação</th>
+                            <th>Operação (h / L/h)</th>
+                            <th>Marcha Lenta (h / L/h)</th>
+                            <th>Diesel Operação</th>
+                            <th>Diesel Idle</th>
+                            <th>Total Diesel</th>
+                            <th>Autonomia / Comboio</th>
+                            <th>Custo Total</th>
+                            <th class="no-print">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in lista_frota %}
+                        <tr>
+                            <td>
+                                <strong>{{ item.equipamento }}</strong>
+                                <div class="cell-sub">
+                                    {{ item.potencia_hp | int }} HP · AC Idle: {{ "Ligado" if item.ar_condicionado else "Desligado" }}
+                                </div>
+                            </td>
+                            <td>{{ item.quantidade }}</td>
+                            <td>
+                                {% if item.severidade_texto %}
+                                <div class="sev-line">
+                                    <strong>Severidade:</strong> {{ item.severidade_texto }}
+                                </div>
+                                <span class="rpm-pill {% if item.regime_rotacao == 'economica' %}pill-eco{% elif item.regime_rotacao == 'alta_rotacao' %}pill-high{% else %}pill-std{% endif %}">
+                                    {{ item.rotacao_texto }}
+                                </span>
+                                {% else %}
+                                <div class="cell-sub">{{ item.regime_texto }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ item.horas_operacao }} h
+                                <div class="cell-sub">{{ item.consumo_unitario_lh }} L/h unit.</div>
+                            </td>
+                            <td>
+                                {{ item.horas_marcha_lenta }} h
+                                <div class="cell-sub">{{ item.consumo_idle_unitario_lh }} L/h unit.</div>
+                            </td>
+                            <td>{{ item.litros_operacao }} L</td>
+                            <td class="text-warning">
+                                {{ item.litros_idle }} L
+                                <div class="cell-sub">R$ {{ item.custo_idle }}</div>
+                            </td>
+                            <td>
+                                <strong>{{ item.litros_totais }} L</strong>
+                                <div class="cell-sub">Média geral: {{ item.consumo_medio_unitario_lh }} L/h</div>
+                                {% if item.comparativo_texto %}
+                                <div class="comp-badge {{ item.comparativo_classe }}">
+                                    {{ item.comparativo_texto }}
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ item.autonomia_horas }} h</strong> / tanque
+                                <div class="cell-sub">
+                                    {{ item.qtd_abastecimentos }} parada(s) no comboio
+                                </div>
+                                <div class="cell-sub">
+                                    Reposição: {{ item.volume_abastecimento }} L (60%)
+                                </div>
+                            </td>
+                            <td><strong>R$ {{ item.custo_total }}</strong></td>
+                            <td class="no-print">
+                                <form method="POST" action="{{ url_for('diesel_bp.remover_item_simulador_diesel', indice=loop.index0) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn-icon-delete" title="Remover item">
+                                        Excluir
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td><strong>TOTAL CONSOLIDADO</strong></td>
+                            <td><strong>{{ consolidado.total_maquinas }}</strong></td>
+                            <td>
+                                {% if consolidado.litros_por_ton %}
+                                <strong>Taxa Específica ({{ consolidado.produtividade_th }} t/h):</strong>
+                                {{ consolidado.litros_por_ton }} L/t · R$ {{ consolidado.custo_por_ton }}/t
+                                {% else %}
+                                <span class="cell-sub">Consolidado da simulação</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ consolidado.consumo_frota_lh }} L/h</strong>
+                                <div class="cell-sub">Vazão operação</div>
+                            </td>
+                            <td>
+                                <strong>{{ consolidado.consumo_idle_frota_lh }} L/h</strong>
+                                <div class="cell-sub">Vazão idle</div>
+                            </td>
+                            <td><strong>{{ consolidado.litros_operacao_totais }} L</strong></td>
+                            <td class="text-warning">
+                                <strong>{{ consolidado.litros_idle_totais }} L ({{ consolidado.percentual_idle }}%)</strong>
+                                <div class="cell-sub">R$ {{ consolidado.custo_idle_total }}</div>
+                            </td>
+                            <td><strong>{{ consolidado.litros_totais }} L</strong></td>
+                            <td>
+                                <strong>{{ consolidado.total_paradas_comboio }} parada(s)</strong>
+                                <div class="cell-sub">60% útil · 40% reserva</div>
+                            </td>
+                            <td><strong>R$ {{ consolidado.custo_total }}</strong></td>
+                            <td class="no-print"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <footer class="print-footer">
+            <span>MineraCore — Plataforma de Engenharia e Operação de Mina</span>
+            <span>Premissas: Ciclo base 0,18 L/HP·h · Autonomia útil 60% do tanque / 40% reserva operacional</span>
+        </footer>
+        {% else %}
+        <section class="empty-state">
+            <h3>Nenhum equipamento na simulação atual</h3>
+            <p>
+                Selecione a severidade do ciclo e o regime de rotação acima e clique em
+                <strong>+ Adicionar à Simulação</strong> para visualizar o consumo, o gasto em marcha lenta e o custo da frota.
+            </p>
+        </section>
+        {% endif %}
+    </main>
+
+    <!-- Modal: Guia Técnico & Fórmulas -->
+    <div class="modal-backdrop no-print" id="modal-metodologia" hidden>
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Guia Técnico &amp; Memória de Cálculo</h3>
+                <button type="button" class="btn-close-modal" id="btn-fechar-metodologia">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4>1. Diferença entre Severidade do Ciclo e Regime de Rotação</h4>
+                <ul>
+                    <li>
+                        <strong>Severidade do Ciclo (35% a 80%):</strong>
+                        Representa a condição física da pista e da carga — pista plana (Leve 35%), ciclo padrão (Média 50%),
+                        rampas longas carregado (Severa 65%) ou aclive contínuo pesado (Muito Severa 80%).
+                    </li>
+                    <li>
+                        <strong>Regime de Rotação (-10% a +15%):</strong>
+                        Representa como o equipamento está sendo conduzido:
+                        <em>Rotação Econômica / Modo Eco (-10%)</em>,
+                        <em>Rotação Nominal — Padrão (0%)</em> (inclui a rotação contínua de ~2.000 RPM dos caminhões fora de estrada) ou
+                        <em>Rotação Alto Giro (+15%)</em> (esticada excessiva de marchas, operação forçada ou sem <em>lock-up</em>).
+                    </li>
+                </ul>
+
+                <h4>2. Fórmulas Aplicadas</h4>
+                <ul>
+                    <li>
+                        <strong>Operação Produtiva:</strong>
+                        <code>Potência (HP) &times; Severidade &times; 0,18 L/HP&middot;h &times; Fator Rotação</code>
+                        (o coeficiente <code>0,18</code> já considera ida carregado e retorno vazio com corte de injeção na descida).
+                    </li>
+                    <li>
+                        <strong>Marcha Lenta (Idle):</strong>
+                        <code>Potência (HP) &times; 0,024</code> com ar-condicionado ligado (~2,4%) ou
+                        <code>Potência (HP) &times; 0,017</code> desligado (~1,7%).
+                    </li>
+                    <li>
+                        <strong>Autonomia de Comboio:</strong>
+                        Usa <strong>60% de volume útil</strong> do tanque entre abastecimentos, preservando
+                        <strong>40% de reserva operacional</strong>.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/simulador_diesel.js') }}"></script>
+</body>
+</html>

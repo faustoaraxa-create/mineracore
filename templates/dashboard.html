@@ -11,7 +11,7 @@
 <header class="topo-dashboard">
     <div class="topo-acoes">
         <a href="/" class="btn-voltar-inicio">← Voltar para Tela Principal</a>
-        <span class="status-sistema">● 8 Módulos Operacionais</span>
+        <span class="status-sistema">● 9 Módulos Operacionais</span>
     </div>
     <div class="topo-titulo">
         <h1>MINERACORE</h1>
@@ -21,14 +21,14 @@
     <!-- Barra de Filtros por Área e Busca Rápida -->
     <div class="barra-controles-dashboard">
         <div class="filtros-categoria">
-            <button type="button" class="btn-filtro ativo" data-categoria="todos">Todos (8)</button>
+            <button type="button" class="btn-filtro ativo" data-categoria="todos">Todos (9)</button>
             <button type="button" class="btn-filtro" data-categoria="planejamento">Planejamento</button>
             <button type="button" class="btn-filtro" data-categoria="lavra">Lavra &amp; Transporte</button>
             <button type="button" class="btn-filtro" data-categoria="usina">Britagem &amp; Custos</button>
             <button type="button" class="btn-filtro" data-categoria="apoio">Apoio &amp; PRO</button>
         </div>
         <div class="caixa-busca-dashboard">
-            <input type="text" id="campoBuscaModulo" placeholder="Buscar módulo (ex: britagem, ciclo, diesel, pro, pop)...">
+            <input type="text" id="campoBuscaModulo" placeholder="Buscar módulo (ex: britagem, ciclo, diesel, rpm, pro)...">
         </div>
     </div>
 </header>
@@ -115,7 +115,21 @@
             <a href="/consumo_diesel" class="link-botao"><button type="button">Calcular Consumo</button></a>
         </div>
 
-        <!-- CARD 7: Máquinas (Handbook Inteligente) -->
+        <!-- CARD 7: Simulador de Diesel (RPM & Marcha Lenta) -->
+        <div class="card-modulo card-diesel" data-categoria="usina" data-palavras="simulador diesel rpm rotacao torque marcha lenta idle ar condicionado desperdicio frota">
+            <span class="etapa-modulo">ETAPA 06.1 • EFICIÊNCIA</span>
+            <span class="badge-novo">RPM &amp; IDLE</span>
+            <div class="card-corpo">
+                <div class="icone-box icone-diesel">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+                </div>
+                <h2>Simulador de Diesel</h2>
+                <p>Simulação avançada por faixa de rotação (RPM), marcha lenta (idle), ar-condicionado e desperdício da frota.</p>
+            </div>
+            <a href="/simulador_diesel" class="link-botao"><button type="button">Simular RPM &amp; Idle</button></a>
+        </div>
+
+        <!-- CARD 8: Máquinas (Handbook Inteligente) -->
         <div class="card-modulo card-destaque" data-categoria="apoio" data-palavras="maquinas handbook ia especificacoes tecnicas modelo potencia cacamba">
             <span class="etapa-modulo">APOIO TÉCNICO</span>
             <span class="badge-novo">HANDBOOK IA</span>
@@ -129,7 +143,7 @@
             <a href="/maquinas" class="link-botao"><button type="button">Consultar Máquinas</button></a>
         </div>
 
-        <!-- CARD 8: Gerador de PRO / POP (NOVO MÓDULO) -->
+        <!-- CARD 9: Gerador de PRO / POP (NOVO MÓDULO) -->
         <div class="card-modulo card-britagem" data-categoria="apoio" data-palavras="gerador pro pop procedimento operacional padrao seguranca nr epis pdf">
             <span class="etapa-modulo">APOIO TÉCNICO • PADRONIZAÇÃO</span>
             <span class="badge-britagem">NOVO MÓDULO</span>
