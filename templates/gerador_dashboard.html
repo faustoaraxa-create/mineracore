@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise de Produção &amp; Lavra - Mineracore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/gerador_dashboard.css') }}?v=5">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+</head>
+<body>
+
+<header class="topo-gerador">
+    <div class="topo-acoes">
+        <a href="/central-analises" class="btn-voltar">← Voltar para Central de Análises</a>
+        <span class="badge-contexto">● Engenharia de Lavra • Produção &amp; Frota</span>
+    </div>
+    <div class="topo-titulo">
+        <h1>GERADOR DE DASHBOARD • PRODUÇÃO</h1>
+        <p>Separação de Carga e Transporte, filtro por período/turno, controle de metas e cálculo de REM</p>
+    </div>
+</header>
+
+<main>
+    <!-- Área de Importação -->
+    <section class="secao-importacao">
+        <div id="zonaDrop" class="zona-drop">
+            <div class="icone-upload">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            </div>
+            <h3>Arraste sua planilha Excel (.xlsx, .xls ou .csv) aqui</h3>
+            <p>ou clique para selecionar o arquivo no computador</p>
+            <input type="file" id="inputArquivoExcel" accept=".xlsx, .xls, .csv" hidden>
+        </div>
+
+        <!-- Aviso Permanente de Privacidade -->
+        <div class="aviso-privacidade">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span><strong>Privacidade Garantida:</strong> O MineraCore <strong>não grava nem armazena</strong> nenhum dado da sua planilha. O arquivo é lido apenas na memória do seu navegador para gerar este dashboard de análise rápida.</span>
+        </div>
+
+        <div id="painelStatusIA" class="painel-status-ia oculto"></div>
+    </section>
+
+    <!-- Painel de Filtros, Datas, Metas e Mapeamento -->
+    <section id="painelConfiguracao" class="painel-configuracao oculto">
+        <div class="cabecalho-config">
+            <div>
+                <h3>Filtros Operacionais &amp; Metas</h3>
+                <p>Filtre por período ou letra do turno e informe a meta para acompanhar o saldo.</p>
+            </div>
+            <div class="grupo-botoes-config">
+                <button type="button" id="btnLimparFiltros" class="btn-secundario">Limpar Filtros</button>
+                <button type="button" id="btnRecalcular" class="btn-primario">Atualizar Dashboard</button>
+            </div>
+        </div>
+
+        <!-- Linha 1: Datas, Turno, Material e Meta com Máscara -->
+        <div class="bloco-filtros-grid">
+            <div class="campo-config">
+                <label for="dataInicial">Data Inicial</label>
+                <input type="date" id="dataInicial">
+            </div>
+            <div class="campo-config">
+                <label for="dataFinal">Data Final</label>
+                <input type="date" id="dataFinal">
+            </div>
+            <div class="campo-config">
+                <label for="filtroTurno">Turno (Planilha)</label>
+                <select id="filtroTurno">
+                    <option value="TODOS">Todos os Turnos</option>
+                </select>
+            </div>
+            <div class="campo-config">
+                <label for="filtroMaterial">Material</label>
+                <select id="filtroMaterial">
+                    <option value="TODOS">Todos os Materiais</option>
+                </select>
+            </div>
+            <div class="campo-config">
+                <label for="tipoMeta">Tipo de Meta</label>
+                <select id="tipoMeta">
+                    <option value="total">Meta Total do Período (t)</option>
+                    <option value="diaria">Meta Diária (t / dia)</option>
+                </select>
+            </div>
+            <div class="campo-config">
+                <label for="valorMeta">Meta (toneladas)</label>
+                <input type="text" id="valorMeta" inputmode="numeric" placeholder="Ex: 80.000" maxlength="15">
+            </div>
+        </div>
+
+        <!-- Conferência de Colunas Mapeadas -->
+        <details class="detalhes-colunas">
+            <summary>Conferir Colunas Mapeadas da Planilha</summary>
+            <div class="grid-seletores">
+                <div class="campo-config">
+                    <label for="selData">Data</label>
+                    <select id="selData"></select>
+                </div>
+                <div class="campo-config">
+                    <label for="selEquipamento">Equipamento / Frota</label>
+                    <select id="selEquipamento"></select>
+                </div>
+                <div class="campo-config">
+                    <label for="selTurno">Turno</label>
+                    <select id="selTurno"></select>
+                </div>
+                <div class="campo-config">
+                    <label for="selMaterial">Material</label>
+                    <select id="selMaterial"></select>
+                </div>
+                <div class="campo-config">
+                    <label for="selViagens">Viagens</label>
+                    <select id="selViagens"></select>
+                </div>
+                <div class="campo-config">
+                    <label for="selHoras">Horas Trabalhadas</label>
+                    <select id="selHoras"></select>
+                </div>
+                <div class="campo-config">
+                    <label for="selProducao">Produção (Toneladas)</label>
+                    <select id="selProducao"></select>
+                </div>
+            </div>
+        </details>
+    </section>
+
+    <!-- Área do Dashboard Gerado -->
+    <section id="areaDashboard" class="area-dashboard oculto">
+
+        <!-- 5 KPIs Executivos (Incluindo Saldo / Desvio da Meta) -->
+        <div class="grid-kpis">
+            <div class="card-kpi destaque-azul">
+                <span class="kpi-titulo">PRODUÇÃO TRANSPORTE</span>
+                <strong id="kpiProdTransporte" class="kpi-valor">0 t</strong>
+                <span id="kpiMetaStatus" class="kpi-detalhe">Aderência: -</span>
+            </div>
+
+            <div id="cardSaldoMeta" class="card-kpi destaque-neutro">
+                <span id="tituloSaldoMeta" class="kpi-titulo">SALDO DA META</span>
+                <strong id="kpiSaldoMeta" class="kpi-valor">—</strong>
+                <span id="kpiDetalheSaldoMeta" class="kpi-detalhe">Digite a meta acima para calcular</span>
+            </div>
+
+            <div class="card-kpi destaque-ciano">
+                <span class="kpi-titulo">FROTA TRANSPORTE ATIVA</span>
+                <strong id="kpiQtdCaminhoes" class="kpi-valor">0 caminhões</strong>
+                <span id="kpiProdHCaminhoes" class="kpi-detalhe">Média: 0 t/h • 0 h</span>
+            </div>
+
+            <div class="card-kpi destaque-verde">
+                <span class="kpi-titulo">FROTA DE CARGA</span>
+                <strong id="kpiQtdCarga" class="kpi-valor">0 máquinas</strong>
+                <span id="kpiProdCarga" class="kpi-detalhe">0 t carregadas • 0 t/h</span>
+            </div>
+
+            <div class="card-kpi destaque-ambar">
+                <span class="kpi-titulo">VIAGENS &amp; REM</span>
+                <strong id="kpiViagens" class="kpi-valor">0 viagens</strong>
+                <span id="kpiRemInfo" class="kpi-detalhe">Média: 0 t/viagem • REM: -</span>
+            </div>
+        </div>
+
+        <!-- Linha 1 de Gráficos: Equipamentos + Evolução Diária -->
+        <div class="grid-graficos">
+            <div class="card-grafico">
+                <div class="cabecalho-grafico">
+                    <h3>Produção por Equipamento (Carga vs. Transporte)</h3>
+                    <span class="legenda-pill">Azul: Transporte | Verde: Carga</span>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="graficoEquipamentos"></canvas>
+                </div>
+            </div>
+
+            <div class="card-grafico">
+                <div class="cabecalho-grafico">
+                    <h3>Evolução Diária Transporte vs. Meta</h3>
+                    <span id="legendaMetaGrafico" class="legenda-pill">Tracejado = Meta Diária</span>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="graficoEvolucao"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Linha 2 de Gráficos: Comparativo por Turno + Rosca de Material com Valores -->
+        <div class="grid-graficos">
+            <div class="card-grafico">
+                <div class="cabecalho-grafico">
+                    <h3>Desempenho por Turno (Planilha)</h3>
+                    <span id="badgeTurnoLider" class="legenda-pill">Líder: -</span>
+                </div>
+                <div class="canvas-wrapper-menor">
+                    <canvas id="graficoTurnos"></canvas>
+                </div>
+            </div>
+
+            <div class="card-grafico">
+                <div class="cabecalho-grafico">
+                    <h3>Movimentação por Material (t e %)</h3>
+                    <span class="legenda-pill">Transporte</span>
+                </div>
+                <div class="canvas-wrapper-menor">
+                    <canvas id="graficoMateriais"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela Consolidada por Equipamento -->
+        <div class="card-tabela">
+            <h3>Desempenho Consolidado por Equipamento</h3>
+            <div class="tabela-scroll">
+                <table class="tabela-frota">
+                    <thead>
+                        <tr>
+                            <th>Equipamento</th>
+                            <th>Classe</th>
+                            <th>Viagens</th>
+                            <th>Horas (h)</th>
+                            <th>Produção (t)</th>
+                            <th>Produtividade (t/h)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoTabelaFrota"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+</main>
+
+<footer class="rodape-mineracore">
+    <div class="rodape-conteudo">
+        <p class="rodape-marca"><strong>MINERACORE</strong> — Sistema de Engenharia e Planejamento de Lavra</p>
+        <p class="rodape-autor">Desenvolvido por <strong>Fausto Gonçalves dos Santos</strong> • Araxá - MG</p>
+    </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/gerador_dashboard.js') }}?v=5"></script>
+</body>
+</html>

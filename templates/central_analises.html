@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Análises IA - Mineracore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/central_analises.css') }}?v=1">
+</head>
+<body>
+
+<header class="topo-central">
+    <div class="topo-acoes">
+        <a href="/dashboard" class="btn-voltar">← Voltar para Painel de Módulos</a>
+        <span class="badge-ia">● Inteligência Operacional</span>
+    </div>
+    <div class="topo-titulo">
+        <h1>CENTRAL DE ANÁLISES</h1>
+        <p>Selecione o indicador operacional para importar sua planilha Excel e gerar o dashboard</p>
+    </div>
+</header>
+
+<main>
+    <div class="grid-analises">
+
+        <!-- CARD ATIVO: Análise de Produção & Lavra -->
+        <div class="card-analise card-ativo">
+            <div class="card-topo">
+                <span class="etapa-analise">INDICADOR OPERACIONAL • ATIVO</span>
+                <span class="status-disponivel">DISPONÍVEL</span>
+            </div>
+
+            <div class="card-corpo">
+                <div class="icone-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                <h2>Análise de Produção &amp; Lavra</h2>
+                <p>Importe sua planilha de controle diário ou turno para gerar automaticamente KPIs de tonelagem movimentada, produtividade horária (t/h), viagens e comparativo por equipamento.</p>
+                
+                <ul class="lista-colunas-esperadas">
+                    <li><strong>Colunas mapeadas:</strong> Data, Equipamento/Frota, Material, Toneladas/Viagens e Horas Trabalhadas.</li>
+                </ul>
+            </div>
+
+            <a href="/gerador-dashboard?tipo=producao" class="link-botao">
+                <button type="button">Iniciar Análise de Produção →</button>
+            </a>
+        </div>
+
+    </div>
+</main>
+
+<footer class="rodape-mineracore">
+    <div class="rodape-conteudo">
+        <p class="rodape-marca"><strong>MINERACORE</strong> — Sistema de Engenharia e Planejamento de Lavra</p>
+        <p class="rodape-autor">Desenvolvido por <strong>Fausto Gonçalves dos Santos</strong> • Araxá - MG</p>
+    </div>
+</footer>
+
+</body>
+</html>

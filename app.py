@@ -15,6 +15,7 @@ from dimensionamento_frota import frota_bp
 from rotas_maquinas import maquinas_bp
 from calculadora_diesel import diesel_bp
 from calculadora_britagem import britagem_bp
+from central_analises import analises_bp
 
 load_dotenv()
 
@@ -80,6 +81,7 @@ def create_app() -> Flask:
         maquinas_bp,
         diesel_bp,
         britagem_bp,
+        analises_bp,
     ]
 
     if gerador_pro_bp is not None:
@@ -89,8 +91,9 @@ def create_app() -> Flask:
     for bp in blueprints:
         app.register_blueprint(bp)
 
-    # Isenta rotas de API JSON do Handbook IA da verificação CSRF de formulário
+    # Isenta rotas de API JSON da verificação CSRF de formulário
     csrf.exempt(maquinas_bp)
+    csrf.exempt(analises_bp)
 
     # ---------------------------------------------------------
     # Middlewares de Cabeçalho (Cache e Segurança)
@@ -145,7 +148,8 @@ def create_app() -> Flask:
         xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url><loc>https://mineracore.com.br/</loc><priority>1.0</priority></url>
-    <url><loc>https://mineracore.com.br/dashboard</loc><priority>0.8</priority></url>{url_gerador_pro}
+    <url><loc>https://mineracore.com.br/dashboard</loc><priority>0.8</priority></url>
+    <url><loc>https://mineracore.com.br/central-analises</loc><priority>0.8</priority></url>{url_gerador_pro}
 </urlset>"""
         return xml, 200, {"Content-Type": "application/xml"}
 

@@ -19,7 +19,7 @@ body {
     align-items: center;
 }
 
-/* Cabeçalho com botão de voltar, status, título e barra de filtros */
+/* Cabeçalho com botão de voltar, ações à direita, status e título */
 header {
     width: 100%;
     padding: 20px 20px 24px 20px;
@@ -34,6 +34,15 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
+}
+
+.acoes-direita {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
 }
 
 .btn-voltar-inicio {
@@ -56,6 +65,29 @@ header {
     color: #ffffff;
     border-color: #3b82f6;
     transform: translateX(-2px);
+}
+
+.btn-analise-ia {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    background: rgba(56, 189, 248, 0.12);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-analise-ia:hover {
+    background: rgba(56, 189, 248, 0.22);
+    color: #ffffff;
+    border-color: #38bdf8;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+    transform: translateY(-1px);
 }
 
 .status-sistema {
@@ -234,18 +266,13 @@ main {
     border-color: #38bdf8;
 }
 
-/* Destaque sutil no Card de Máquinas (Handbook IA) */
-.card-destaque {
-    border: 1px solid rgba(59, 130, 246, 0.45);
-}
-
-.badge-novo {
+/* Base comum para todos os Badges dos Cards */
+.badge-novo,
+.badge-britagem,
+.badge-diesel {
     position: absolute;
     top: 18px;
     right: 18px;
-    background: rgba(37, 99, 235, 0.2);
-    color: #38bdf8;
-    border: 1px solid rgba(56, 189, 248, 0.35);
     font-size: 0.70rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -253,7 +280,18 @@ main {
     border-radius: 20px;
 }
 
-/* Destaque em Verde-Esmeralda para o Novo Card de Alimentação da Britagem */
+/* Destaque sutil no Card de Máquinas (Handbook IA) */
+.card-destaque {
+    border: 1px solid rgba(59, 130, 246, 0.45);
+}
+
+.badge-novo {
+    background: rgba(37, 99, 235, 0.2);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+/* Destaque em Verde-Esmeralda para o Card de Alimentação da Britagem */
 .card-britagem {
     border: 1px solid rgba(16, 185, 129, 0.45);
 }
@@ -275,20 +313,12 @@ main {
 }
 
 .badge-britagem {
-    position: absolute;
-    top: 18px;
-    right: 18px;
     background: rgba(16, 185, 129, 0.16);
     color: #34d399;
     border: 1px solid rgba(16, 185, 129, 0.38);
-    font-size: 0.70rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    padding: 4px 10px;
-    border-radius: 20px;
 }
 
-/* Destaque em Âmbar/Dourado para o Card de Consumo de Diesel */
+/* Destaque em Âmbar/Dourado para os Cards de Consumo e Simulador de Diesel */
 .card-diesel {
     border: 1px solid rgba(245, 158, 11, 0.38);
 }
@@ -310,17 +340,9 @@ main {
 }
 
 .badge-diesel {
-    position: absolute;
-    top: 18px;
-    right: 18px;
     background: rgba(245, 158, 11, 0.15);
     color: #fbbf24;
     border: 1px solid rgba(245, 158, 11, 0.35);
-    font-size: 0.70rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    padding: 4px 10px;
-    border-radius: 20px;
 }
 
 .card-modulo h2 {
