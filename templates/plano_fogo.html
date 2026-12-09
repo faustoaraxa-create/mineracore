@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineraCore | Plano de Fogo e Desmonte de Rochas</title>
+    <!-- Importação do arquivo CSS exclusivo desta página -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/plano_fogo.css') }}">
+</head>
+<body>
+
+    <!-- =======================================================================
+         CABEÇALHO SUPERIOR (NAVBAR - OCULTO NA IMPRESSÃO)
+         ======================================================================= -->
+    <header class="navbar nao-imprimir">
+        <div class="navbar-marca">
+            💥 Minera<span>Core</span> | Desmonte de Rochas
+        </div>
+        <a href="{{ url_for('dashboard') }}" class="btn-voltar">← Voltar ao Painel</a>
+    </header>
+
+    <main class="container">
+        <div class="cabecalho-modulo nao-imprimir">
+            <h1>Dimensionamento de Plano de Fogo</h1>
+            <p>Cálculo geométrico de perfuração, consumo de explosivos, razão de carga e visualização da malha em planta.</p>
+        </div>
+
+        <!-- ===================================================================
+             FORMULÁRIO DE ENTRADA DE PARÂMETROS (OCULTO NA IMPRESSÃO)
+             =================================================================== -->
+        <form method="POST" action="{{ url_for('detonacao.detonacao') }}" class="card nao-imprimir">
+            <!-- Token obrigatório de segurança CSRF configurado no app.py -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+            <!-- Bloco 1: Identificação da Frente e Bancada -->
+            <div class="card-titulo">1. Identificação Operacional da Frente</div>
+            <div class="grid-formulario">
+                <div class="campo-grupo">
+                    <label for="frente_trabalho">Frente de Trabalho / Cava</label>
+                    <input type="text" id="frente_trabalho" name="frente_trabalho" maxlength="100"
+                           value="{{ dados.frente_trabalho_input if dados else '' }}"
+                           placeholder="Ex: Cava Norte - Frente 02" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="bancada">Bancada / Nível (Cota)</label>
+                    <input type="text" id="bancada" name="bancada" maxlength="100"
+                           value="{{ dados.bancada_input if dados else '' }}"
+                           placeholder="Ex: Bancada 980m" required>
+                </div>
+            </div>
+
+            <!-- Bloco 2: Geometria da Perfuração -->
+            <div class="card-titulo titulo-secao-secundaria">2. Geometria da Perfuração e Bancada</div>
+            <div class="grid-formulario">
+                <div class="campo-grupo">
+                    <label for="diametro_furo_polegadas">Diâmetro do Furo (polegadas)</label>
+                    <input type="number" step="0.1" min="1" id="diametro_furo_polegadas" name="diametro_furo_polegadas"
+                           value="{{ dados.diametro_furo_polegadas if dados else '3.5' }}" required>
+                    <span class="dica-campo">Ex: 3.5" (89 mm) ou 4.5" (114 mm)</span>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="altura_bancada_metros">Altura da Bancada (m)</label>
+                    <input type="number" step="0.1" min="1" id="altura_bancada_metros" name="altura_bancada_metros"
+                           value="{{ dados.altura_bancada_metros if dados else (dados_banco.altura_bancada_raw if dados_banco and dados_banco.altura_bancada_raw else '10.0') }}" required>
+                    <span class="dica-campo">Puxado automaticamente se calculado na Lavra</span>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="afastamento_metros">Afastamento - B (m) [Opcional]</label>
+                    <input type="number" step="0.01" min="0" id="afastamento_metros" name="afastamento_metros"
+                           value="{{ dados.afastamento_input if dados else '' }}" placeholder="Automático pelo diâmetro">
+                    <span class="dica-campo">Deixe vazio para cálculo automático</span>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="espacamento_metros">Espaçamento - E (m) [Opcional]</label>
+                    <input type="number" step="0.01" min="0" id="espacamento_metros" name="espacamento_metros"
+                           value="{{ dados.espacamento_input if dados else '' }}" placeholder="Automático (1,25 × B)">
+                    <span class="dica-campo">Deixe vazio para cálculo automático</span>
+                </div>
+            </div>
+
+            <!-- Bloco 3: Malha, Rocha e Explosivo -->
+            <div class="card-titulo titulo-secao-secundaria">3. Configuração da Malha, Rocha e Explosivo</div>
+            <div class="grid-formulario">
+                <div class="campo-grupo">
+                    <label for="tipo_malha">Disposição da Malha</label>
+                    <select id="tipo_malha" name="tipo_malha">
+                        <option value="retangular" {% if dados and dados.tipo_malha == 'retangular' %}selected{% endif %}>Malha Retangular / Quadrada</option>
+                        <option value="estagiada" {% if dados and dados.tipo_malha == 'estagiada' %}selected{% endif %}>Malha Estagiada (Pé de Galinha)</option>
+                    </select>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="quantidade_linhas">Número de Linhas (Fileiras)</label>
+                    <input type="number" min="1" max="50" id="quantidade_linhas" name="quantidade_linhas"
+                           value="{{ dados.quantidade_linhas if dados else '4' }}" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="furos_por_linha">Furos por Linha</label>
+                    <input type="number" min="1" max="100" id="furos_por_linha" name="furos_por_linha"
+                           value="{{ dados.furos_por_linha if dados else '10' }}" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="densidade_rocha_ton_m3">Densidade da Rocha (t/m³)</label>
+                    <input type="number" step="0.01" min="0.5" id="densidade_rocha_ton_m3" name="densidade_rocha_ton_m3"
+                           value="{{ dados.densidade_rocha_ton_m3 if dados else (dados_banco.densidade_in_situ_raw if dados_banco and dados_banco.densidade_in_situ_raw else '2.65') }}" required>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="tipo_explosivo">Tipo de Explosivo</label>
+                    <select id="tipo_explosivo" name="tipo_explosivo">
+                        <option value="emulsao" {% if dados and dados.tipo_explosivo == 'emulsao' %}selected{% endif %}>Emulsão Bombeada (~1,15 g/cm³)</option>
+                        <option value="anfo" {% if dados and dados.tipo_explosivo == 'anfo' %}selected{% endif %}>ANFO Granulado (~0,85 g/cm³)</option>
+                        <option value="heavy_anfo" {% if dados and dados.tipo_explosivo == 'heavy_anfo' %}selected{% endif %}>Heavy ANFO / Blenda (~1,05 g/cm³)</option>
+                    </select>
+                </div>
+
+                <div class="campo-grupo">
+                    <label for="densidade_explosivo_g_cm3">Densidade do Explosivo (g/cm³)</label>
+                    <input type="number" step="0.01" min="0.5" id="densidade_explosivo_g_cm3" name="densidade_explosivo_g_cm3"
+                           value="{{ dados.densidade_explosivo_g_cm3 if dados else '1.15' }}" required>
+                </div>
+            </div>
+
+            <div class="acoes-formulario">
+                <button type="submit" class="btn-calcular">⚡ Calcular Plano de Fogo</button>
+            </div>
+        </form>
+
+        <!-- ===================================================================
+             ÁREA DE RESULTADOS E RELATÓRIO IMPRIMÍVEL
+             =================================================================== -->
+        {% if dados %}
+        <!-- Cabeçalho do Relatório Técnico (visível na tela e formatado para impressão A4) -->
+        <section class="cabecalho-relatorio">
+            <div>
+                <span class="tag-relatorio">MINERACORE • RELATÓRIO TÉCNICO DE DESMONTE</span>
+                <h2>Frente: {{ dados.frente_trabalho }} — Bancada: {{ dados.bancada }}</h2>
+                <p>Explosivo: <strong>{{ dados.tipo_explosivo_label }}</strong> ({{ dados.densidade_explosivo_g_cm3 }} g/cm³) | {{ dados.tipo_malha_label }}</p>
+            </div>
+            <button type="button" id="btnImprimirPlano" class="btn-imprimir nao-imprimir">
+                🖨️ Imprimir Plano de Fogo
+            </button>
+        </section>
+
+        <!-- Cards de Indicadores Principais (KPIs) -->
+        <section class="grid-kpis">
+            <div class="kpi-card verde">
+                <div class="kpi-label">Volume Desmontado</div>
+                <div class="kpi-valor">{{ dados.volume_total_formatado }} m³</div>
+                <div class="kpi-subtexto">{{ dados.quantidade_total_furos }} furos totais</div>
+            </div>
+
+            <div class="kpi-card verde">
+                <div class="kpi-label">Massa Desmontada</div>
+                <div class="kpi-valor">{{ dados.tonelagem_total_formatada }} t</div>
+                <div class="kpi-subtexto">Densidade: {{ dados.densidade_rocha_ton_m3 }} t/m³</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Consumo Total de Explosivo</div>
+                <div class="kpi-valor">{{ dados.carga_total_formatada }} kg</div>
+                <div class="kpi-subtexto">{{ dados.carga_por_furo_formatada }} kg / furo</div>
+            </div>
+
+            <div class="kpi-card azul">
+                <div class="kpi-label">Razão de Carga (RC)</div>
+                <div class="kpi-valor">{{ dados.razao_carga_kg_m3_formatada }} kg/m³</div>
+                <div class="kpi-subtexto">{{ dados.razao_carga_g_ton_formatada }} g/tonelada</div>
+            </div>
+        </section>
+
+        <!-- Detalhamento Geométrico do Furo + Desenho Interativo da Malha -->
+        <section class="grid-visualizacao">
+            <!-- Coluna Esquerda: Especificações Técnicas do Furo -->
+            <div class="card card-sem-margem">
+                <div class="card-titulo">📐 Perfil Técnico do Furo</div>
+                <ul class="lista-parametros">
+                    <li><span>Frente / Bancada:</span> <span class="valor">{{ dados.frente_trabalho }} / {{ dados.bancada }}</span></li>
+                    <li><span>Diâmetro:</span> <span class="valor">{{ dados.diametro_furo_polegadas }}" ({{ dados.diametro_furo_milimetros_formatado }} mm)</span></li>
+                    <li><span>Malha (B × E):</span> <span class="valor">{{ dados.afastamento_formatado }} m × {{ dados.espacamento_formatado }} m</span></li>
+                    <li><span>Subfuração (J):</span> <span class="valor">{{ dados.subfuracao_formatada }} m</span></li>
+                    <li><span>Profundidade Total (L):</span> <span class="valor">{{ dados.profundidade_total_formatada }} m</span></li>
+                    <li><span>Tampão (T):</span> <span class="valor">{{ dados.tampao_formatado }} m</span></li>
+                    <li><span>Coluna de Carga:</span> <span class="valor">{{ dados.coluna_carga_formatada }} m</span></li>
+                    <li><span>Densidade Linear:</span> <span class="valor">{{ dados.densidade_linear_formatada }} kg/m</span></li>
+                    <li><span>Volume por Furo:</span> <span class="valor">{{ dados.volume_por_furo_formatado }} m³</span></li>
+                </ul>
+            </div>
+
+            <!-- Coluna Direita: Desenho da Malha em Planta (Canvas HTML5) -->
+            <div class="card card-sem-margem">
+                <div class="card-titulo">🗺️ Vista em Planta — {{ dados.tipo_malha_label }}</div>
+                <div class="canvas-wrapper">
+                    <!-- Atributos data-* passam os valores calculados do Python para o JavaScript -->
+                    <canvas id="canvasMalhaFogo"
+                            data-linhas="{{ dados.quantidade_linhas }}"
+                            data-furos="{{ dados.furos_por_linha }}"
+                            data-afastamento="{{ dados.afastamento_raw }}"
+                            data-espacamento="{{ dados.espacamento_raw }}"
+                            data-tipo="{{ dados.tipo_malha }}"
+                            data-frente="{{ dados.frente_trabalho }}"
+                            data-bancada="{{ dados.bancada }}">
+                    </canvas>
+                    <div class="legenda-canvas">
+                        <div class="legenda-item"><span class="bolinha bolinha-face"></span> Face Livre (Bancada)</div>
+                        <div class="legenda-item"><span class="bolinha bolinha-furo"></span> Furo Carregado</div>
+                        <div class="legenda-item"><span class="bolinha bolinha-linha"></span> Linha de Amarração</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bloco exclusivo para assinatura técnica na folha impressa -->
+        <footer class="rodape-impressao">
+            <div class="assinatura-box">
+                <div class="linha-assinatura"></div>
+                <span>Responsável Técnico / Eng. de Minas</span>
+            </div>
+            <div class="assinatura-box">
+                <div class="linha-assinatura"></div>
+                <span>Encarregado de Desmonte / Blaster</span>
+            </div>
+        </footer>
+        {% endif %}
+    </main>
+
+    <!-- Importação do arquivo JavaScript separado que desenha a malha e controla a impressão -->
+    <script src="{{ url_for('static', filename='js/plano_fogo_malha.js') }}"></script>
+</body>
+</html>

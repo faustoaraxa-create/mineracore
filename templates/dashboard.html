@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Mineracore</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}?v=3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}?v=4">
 </head>
 <body>
 
@@ -17,7 +17,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 Faça suas análises aqui
             </a>
-            <span class="status-sistema">● 9 Módulos Operacionais</span>
+            <span class="status-sistema">● 10 Módulos Operacionais</span>
         </div>
     </div>
 
@@ -26,27 +26,38 @@
         <p>Painel de Controle Operacional</p>
     </div>
 
-    <!-- Barra de Filtros por Área e Busca Rápida -->
+    <!-- Barra de Filtros por Área, Busca Rápida e Reset de Ordem -->
     <div class="barra-controles-dashboard">
         <div class="filtros-categoria">
-            <button type="button" class="btn-filtro ativo" data-categoria="todos">Todos (9)</button>
+            <button type="button" class="btn-filtro ativo" data-categoria="todos">Todos (10)</button>
             <button type="button" class="btn-filtro" data-categoria="planejamento">Planejamento</button>
             <button type="button" class="btn-filtro" data-categoria="lavra">Lavra &amp; Transporte</button>
             <button type="button" class="btn-filtro" data-categoria="usina">Britagem &amp; Custos</button>
             <button type="button" class="btn-filtro" data-categoria="apoio">Apoio &amp; PRO</button>
         </div>
-        <div class="caixa-busca-dashboard">
-            <input type="text" id="campoBuscaModulo" placeholder="Buscar módulo (ex: britagem, ciclo, diesel, rpm, pro)...">
+
+        <div class="controles-direita-barra">
+            <button type="button" id="btnResetarOrdem" class="btn-resetar-ordem" title="Restaurar ordem original dos cards">
+                ↺ Ordem Padrão
+            </button>
+            <div class="caixa-busca-dashboard">
+                <input type="text" id="campoBuscaModulo" placeholder="Buscar módulo (ex: detonação, ciclo, diesel)...">
+            </div>
         </div>
     </div>
 </header>
 
 <main>
+    <p class="dica-arrastar">💡 Dica: Clique e arraste qualquer cartão para organizar os módulos na ordem que preferir.</p>
+
     <div class="grid-modulos" id="gridModulos">
 
         <!-- CARD 1: Plano Operacional Anual -->
-        <div class="card-modulo" data-categoria="planejamento" data-palavras="plano operacional anual turnos paradas chuva metas">
-            <span class="etapa-modulo">ETAPA 01 • PLANEJAMENTO</span>
+        <div class="card-modulo" data-id="plano-anual" draggable="true" data-categoria="planejamento" data-palavras="plano operacional anual turnos paradas chuva metas">
+            <div class="card-topo-meta">
+                <span class="etapa-modulo">ETAPA 01 • PLANEJAMENTO</span>
+                <span class="alca-arrastar" title="Arrastar cartão">⋮⋮</span>
+            </div>
             <div class="card-corpo">
                 <div class="icone-box">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
@@ -58,8 +69,11 @@
         </div>
 
         <!-- CARD 2: Planejamento do Banco -->
-        <div class="card-modulo" data-categoria="planejamento" data-palavras="planejamento banco lavra volume in situ solto tonelagem empolamento">
-            <span class="etapa-modulo">ETAPA 02 • CUBAGEM</span>
+        <div class="card-modulo" data-id="planejamento-banco" draggable="true" data-categoria="planejamento" data-palavras="planejamento banco lavra volume in situ solto tonelagem empolamento">
+            <div class="card-topo-meta">
+                <span class="etapa-modulo">ETAPA 02 • CUBAGEM</span>
+                <span class="alca-arrastar" title="Arrastar cartão">⋮⋮</span>
+            </div>
             <div class="card-corpo">
                 <div class="icone-box">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
@@ -70,9 +84,29 @@
             <a href="/lavra" class="link-botao"><button type="button">Iniciar Banco</button></a>
         </div>
 
-        <!-- CARD 3: Equipamento de Carga -->
-        <div class="card-modulo" data-categoria="lavra" data-palavras="equipamento carga escavadeira pa carregadeira concha passes produtividade">
-            <span class="etapa-modulo">ETAPA 03 • CARGA</span>
+        <!-- CARD 3: Plano de Fogo & Desmonte (NOVO 10º CARD) -->
+        <div class="card-modulo card-detonacao" data-id="plano-fogo" draggable="true" data-categoria="lavra" data-palavras="plano de fogo detonacao desmonte malha afastamento espacamento explosivo anfo razao carga">
+            <div class="card-topo-meta">
+                <span class="etapa-modulo">ETAPA 02.1 • DESMONTE</span>
+                <span class="alca-arrastar" title="Arrastar cartão">⋮⋮</span>
+            </div>
+            <span class="badge-detonacao">DESMONTE</span>
+            <div class="card-corpo">
+                <div class="icone-box icone-detonacao">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <h2>Plano de Fogo</h2>
+                <p>Dimensionamento de malha (B×E), razão de carga, tampão, subfuração e croqui técnico.</p>
+            </div>
+            <a href="{{ url_for('detonacao.detonacao') }}" class="link-botao"><button type="button">Dimensionar Desmonte</button></a>
+        </div>
+
+        <!-- CARD 4: Equipamento de Carga -->
+        <div class="card-modulo" data-id="equipamento-carga" draggable="true" data-categoria="lavra" data-palavras="equipamento carga escavadeira pa carregadeira concha passes produtividade">
+            <div class="card-topo-meta">
+                <span class="etapa-modulo">ETAPA 03 • CARGA</span>
+                <span class="alca-arrastar" title="Arrastar cartão">⋮⋮</span>
+            </div>
             <div class="card-corpo">
                 <div class="icone-box">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
@@ -83,9 +117,12 @@
             <a href="/operacao" class="link-botao"><button type="button">Dimensionar Carga</button></a>
         </div>
 
-        <!-- CARD 4: Frota de Transporte -->
-        <div class="card-modulo" data-categoria="lavra" data-palavras="frota transporte caminhoes ciclo dmt gargalo comparativo">
-            <span class="etapa-modulo">ETAPA 04 • TRANSPORTE</span>
+        <!-- CARD 5: Frota de Transporte -->
+        <div class="card-modulo" data-id="frota-transporte" draggable="true" data-categoria="lavra" data-palavras="frota transporte caminhoes ciclo dmt gargalo comparativo">
+            <div class="card-topo-meta">
+                <span class="etapa-modulo">ETAPA 04 • TRANSPORTE</span>
+                <span class="alca-arrastar" title="Arrastar cartão">⋮⋮</span>
+            </div>
             <div class="card-corpo">
                 <div class="icone-box">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><path d="M14 17h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
@@ -96,9 +133,12 @@
             <a href="/dimensionamento_caminhoes" class="link-botao"><button type="button">Dimensionar Frota</button></a>
         </div>
 
-        <!-- CARD 5: Alimentação da Britagem Primária -->
-        <div class="card-modulo card-britagem" data-categoria="usina" data-palavras="britagem primaria silos baias basculamento alimentacao usina">
-            <span class="etapa-modulo">ETAPA 05 • RECEPÇÃO</span>
+        <!-- CARD 6: Alimentação da Britagem Primária -->
+        <div class="card-modulo card-britagem" data-id="britagem" draggable="true" data-categoria="usina" data-palavras="britagem primaria silos baias basculamento alimentacao usina">
+            <div class="card-topo-meta">
+                <span class="etapa-modulo">ETAPA 05 • RECEPÇÃO</span>
+                <span class="alca-arrastar" title="Arrastar cartão">⋮⋮</span>
+            </div>
             <div class="card-corpo">
                 <div class="icone-box icone-britagem">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
@@ -109,9 +149,12 @@
             <a href="/britagem" class="link-botao"><button type="button">Simular Britagem</button></a>
         </div>
 
-        <!-- CARD 6: Consumo de Diesel -->
-        <div class="card-modulo card-diesel" data-categoria="usina" data-palavras="consumo diesel combustivel litros autonomia opex custo">
-            <span class="etapa-modulo">ETAPA 06 • CUSTO &amp; OPEX</span>
+        <!-- CARD 7: Consumo de Diesel -->
+        <div class="card-modulo card-diesel" data-id="consumo-diesel" draggable="true" data-categoria="usina" data-palavras="consumo diesel combustivel litros autonomia opex custo">
+            <div class="card-topo-meta">
+                <span class="etapa-modulo">ETAPA 06 • OPEX</span>
+                <span class="alca-arrastar" title="Arrastar cartão">⋮⋮</span>
+            </div>
             <span class="badge-diesel">CUSTO &amp; OPEX</span>
             <div class="card-corpo">
                 <div class="icone-box icone-diesel">
@@ -123,9 +166,12 @@
             <a href="/consumo_diesel" class="link-botao"><button type="button">Calcular Consumo</button></a>
         </div>
 
-        <!-- CARD 7: Simulador de Diesel (RPM & Marcha Lenta) -->
-        <div class="card-modulo card-diesel" data-categoria="usina" data-palavras="simulador diesel rpm rotacao torque marcha lenta idle ar condicionado desperdicio frota">
-            <span class="etapa-modulo">ETAPA 06.1 • EFICIÊNCIA</span>
+        <!-- CARD 8: Simulador de Diesel (RPM & Marcha Lenta) -->
+        <div class="card-modulo card-diesel" data-id="simulador-diesel" draggable="true" data-categoria="usina" data-palavras="simulador diesel rpm rotacao torque marcha lenta idle ar condicionado desperdicio frota">
+            <div class="card-topo-meta">
+                <span class="etapa-modulo">ETAPA 06.1 • EFICIÊNCIA</span>
+                <span class="alca-arrastar" title="Arrastar cartão">⋮⋮</span>
+            </div>
             <span class="badge-novo">RPM &amp; IDLE</span>
             <div class="card-corpo">
                 <div class="icone-box icone-diesel">
@@ -137,9 +183,12 @@
             <a href="/simulador_diesel" class="link-botao"><button type="button">Simular RPM &amp; Idle</button></a>
         </div>
 
-        <!-- CARD 8: Máquinas (Handbook Inteligente) -->
-        <div class="card-modulo card-destaque" data-categoria="apoio" data-palavras="maquinas handbook ia especificacoes tecnicas modelo potencia cacamba">
-            <span class="etapa-modulo">APOIO TÉCNICO</span>
+        <!-- CARD 9: Máquinas (Handbook Inteligente) -->
+        <div class="card-modulo card-destaque" data-id="maquinas" draggable="true" data-categoria="apoio" data-palavras="maquinas handbook ia especificacoes tecnicas modelo potencia cacamba">
+            <div class="card-topo-meta">
+                <span class="etapa-modulo">APOIO TÉCNICO</span>
+                <span class="alca-arrastar" title="Arrastar cartão">⋮⋮</span>
+            </div>
             <span class="badge-novo">HANDBOOK IA</span>
             <div class="card-corpo">
                 <div class="icone-box">
@@ -151,9 +200,12 @@
             <a href="/maquinas" class="link-botao"><button type="button">Consultar Máquinas</button></a>
         </div>
 
-        <!-- CARD 9: Gerador de PRO / POP (NOVO MÓDULO) -->
-        <div class="card-modulo card-britagem" data-categoria="apoio" data-palavras="gerador pro pop procedimento operacional padrao seguranca nr epis pdf">
-            <span class="etapa-modulo">APOIO TÉCNICO • PADRONIZAÇÃO</span>
+        <!-- CARD 10: Gerador de PRO / POP -->
+        <div class="card-modulo card-britagem" data-id="gerador-pro" draggable="true" data-categoria="apoio" data-palavras="gerador pro pop procedimento operacional padrao seguranca nr epis pdf">
+            <div class="card-topo-meta">
+                <span class="etapa-modulo">PADRONIZAÇÃO</span>
+                <span class="alca-arrastar" title="Arrastar cartão">⋮⋮</span>
+            </div>
             <span class="badge-britagem">NOVO MÓDULO</span>
             <div class="card-corpo">
                 <div class="icone-box icone-britagem">
@@ -177,6 +229,6 @@
     </div>
 </footer>
 
-<script src="{{ url_for('static', filename='js/dashboard.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}?v=2"></script>
 </body>
 </html>

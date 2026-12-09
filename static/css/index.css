@@ -1,20 +1,28 @@
 /* ==============================================================================
-   ESTILO GLOBAL E VARIÁVEIS DO MINERACORE (index.css)
+   ESTILO GLOBAL DO PORTAL MINERACORE (index.css)
+   Layout Widescreen (1440px) Equilibrado + Capas Visuais nos Cards
    ============================================================================== */
 html {
     scroll-behavior: smooth;
 }
 
 :root {
-    --bg-principal: #0b0f19;
-    --bg-card: #151c2c;
-    --bg-card-hover: #1e293b;
-    --texto-principal: #f8fafc;
-    --texto-secundario: #94a3b8;
-    --azul-destaque: #38bdf8;
-    --verde-sucesso: #22c55e;
-    --verde-hover: #16a34a;
-    --borda: #1e293b;
+    --nav-bg: #0b1120;
+    --hero-gradiente: linear-gradient(135deg, #0b1120 0%, #152238 55%, #0f2942 100%);
+    --bg-pagina: #eef2f6;
+    --bg-card: #ffffff;
+    --bg-card-suave: #f8fafc;
+    --texto-principal: #0f172a;
+    --texto-secundario: #475569;
+    --texto-claro: #f8fafc;
+    --azul-destaque: #0284c7;
+    --azul-claro: #38bdf8;
+    --verde-sucesso: #16a34a;
+    --verde-hover: #15803d;
+    --amber-destaque: #d97706;
+    --borda-clara: #dbe3ec;
+    --sombra-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+    --sombra-hover: 0 10px 24px rgba(15, 23, 42, 0.12);
 }
 
 * {
@@ -25,7 +33,7 @@ html {
 }
 
 body {
-    background-color: var(--bg-principal);
+    background-color: var(--bg-pagina);
     color: var(--texto-principal);
     min-height: 100vh;
     display: flex;
@@ -34,60 +42,89 @@ body {
 }
 
 /* ------------------------------------------------------------------------------
-   BARRA DE NAVEGAÇÃO SUPERIOR (NAVBAR)
+   1. BARRA DE NAVEGAÇÃO SUPERIOR COM LOGO VETORIAL
    ------------------------------------------------------------------------------ */
 .navbar {
     width: 100%;
-    background-color: rgba(11, 15, 25, 0.95);
-    border-bottom: 1px solid var(--borda);
+    background-color: rgba(11, 17, 32, 0.98);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.18);
     position: sticky;
     top: 0;
     z-index: 1000;
     backdrop-filter: blur(10px);
-    padding: 15px 30px;
+    padding: 12px 32px;
 }
 
 .nav-container {
-    max-width: 1100px;
+    max-width: 1440px;
+    width: 100%;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.logo-svg {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+}
+
+.brand-text-group {
+    display: flex;
+    flex-direction: column;
 }
 
 .brand-title {
-    font-size: 1.1rem;
+    font-size: 1.18rem;
     font-weight: 800;
-    letter-spacing: 1.5px;
-    color: var(--azul-destaque);
-    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    color: #ffffff;
+    line-height: 1.1;
+}
+
+.brand-sub {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: var(--azul-claro);
 }
 
 .nav-links {
     display: flex;
-    gap: 25px;
+    gap: 22px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .nav-links a {
-    color: var(--texto-secundario);
+    color: #cbd5e1;
     text-decoration: none;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     font-weight: 500;
     transition: color 0.2s ease;
 }
 
 .nav-links a:hover {
-    color: var(--azul-destaque);
+    color: var(--azul-claro);
 }
 
 .btn-nav-login {
     background-color: var(--verde-sucesso);
     color: #ffffff !important;
-    padding: 8px 18px;
+    padding: 9px 20px;
     border-radius: 6px;
-    font-weight: 600;
-    box-shadow: 0 2px 10px rgba(34, 197, 94, 0.2);
+    font-weight: 700;
+    box-shadow: 0 2px 10px rgba(22, 163, 74, 0.3);
     transition: all 0.2s ease;
 }
 
@@ -97,203 +134,602 @@ body {
 }
 
 /* ------------------------------------------------------------------------------
-   CABEÇALHO (HEADER)
+   2. VITRINE HERO EM 2 COLUNAS
    ------------------------------------------------------------------------------ */
-header {
+.hero-banner {
     width: 100%;
-    padding: 30px 20px;
-    text-align: center;
-    background-color: rgba(21, 28, 44, 0.8);
-    border-bottom: 1px solid var(--borda);
-    backdrop-filter: blur(10px);
+    background: var(--hero-gradiente);
+    color: var(--texto-claro);
+    padding: 46px 32px 62px 32px;
+    border-bottom: 4px solid var(--azul-destaque);
 }
 
-header h1 {
-    font-size: 2.2rem;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    color: var(--texto-principal);
-    text-transform: uppercase;
+.hero-grid {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 42px;
+    align-items: center;
 }
 
-header p {
-    color: var(--azul-destaque);
-    font-size: 0.95rem;
-    margin-top: 5px;
-    font-weight: 500;
-}
-
-/* ------------------------------------------------------------------------------
-   CONTEÚDO PRINCIPAL (MAIN)
-   ------------------------------------------------------------------------------ */
-main {
-    max-width: 1100px;
-    width: 90%;
-    margin: 40px auto;
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
-    flex: 1;
-}
-
-/* ------------------------------------------------------------------------------
-   SEÇÃO HERO (DESTAQUE INICIAL)
-   ------------------------------------------------------------------------------ */
-.hero {
-    text-align: center;
-    background: linear-gradient(145deg, #151c2c 0%, #0d1322 100%);
-    padding: 50px 30px;
-    border-radius: 16px;
-    border: 1px solid var(--borda);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-}
-
-.hero h2 {
-    font-size: 1.8rem;
-    color: var(--texto-principal);
-    margin-bottom: 20px;
+.hero-badge {
+    display: inline-block;
+    background-color: rgba(56, 189, 248, 0.14);
+    color: var(--azul-claro);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    font-size: 0.75rem;
     font-weight: 700;
+    letter-spacing: 1.1px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
 }
 
-.hero p {
+.hero-texto h1 {
+    font-size: 2.35rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #ffffff;
+    margin-bottom: 16px;
+}
+
+.hero-descricao {
     font-size: 1.05rem;
-    color: var(--texto-secundario);
-    max-width: 750px;
-    margin: 0 auto 35px auto;
-    line-height: 1.6;
+    color: #cbd5e1;
+    line-height: 1.65;
+    margin-bottom: 28px;
+    max-width: 640px;
 }
 
 .btn-entrar {
     display: inline-block;
     background-color: var(--verde-sucesso);
     color: #ffffff;
-    font-size: 1.1rem;
+    font-size: 1.02rem;
     font-weight: 700;
-    padding: 16px 36px;
-    border: none;
+    padding: 15px 34px;
     border-radius: 8px;
     text-decoration: none;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+    transition: all 0.25s ease;
+    box-shadow: 0 6px 20px rgba(22, 163, 74, 0.38);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
 }
 
 .btn-entrar:hover {
     background-color: var(--verde-hover);
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+}
+
+.painel-ilustracao {
+    background-color: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+}
+
+.ilustracao-topo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dot-vermelho, .dot-amarelo, .dot-verde {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+.dot-vermelho { background: #ef4444; }
+.dot-amarelo { background: #f59e0b; }
+.dot-verde { background: #22c55e; }
+
+.ilustracao-titulo {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #94a3b8;
+    margin-left: 6px;
+}
+
+.cena-mina-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.ilustracao-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.kpi-mini {
+    background-color: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.kpi-label {
+    font-size: 0.64rem;
+    color: #94a3b8;
+    font-weight: 700;
+}
+
+.kpi-valor {
+    font-size: 0.85rem;
+    font-weight: 800;
+    margin-top: 2px;
+}
+
+.kpi-valor.verde { color: #22c55e; }
+.kpi-valor.azul { color: #38bdf8; }
+.kpi-valor.amber { color: #f59e0b; }
+
+/* ------------------------------------------------------------------------------
+   3. CONTEÚDO PRINCIPAL EXPANDIDO (1440PX)
+   ------------------------------------------------------------------------------ */
+main {
+    max-width: 1440px;
+    width: 95%;
+    margin: -28px auto 44px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    flex: 1;
 }
 
 /* ------------------------------------------------------------------------------
-   SEÇÃO BENEFÍCIOS (CARDS)
+   4. PILARES OPERACIONAIS (3 COLUNAS LARGAS)
    ------------------------------------------------------------------------------ */
 .beneficios {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 25px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
 }
 
 .card {
     background-color: var(--bg-card);
-    padding: 30px;
+    padding: 24px 26px;
     border-radius: 12px;
-    border: 1px solid var(--borda);
-    transition: all 0.3s ease;
+    border: 1px solid var(--borda-clara);
+    box-shadow: var(--sombra-card);
+    transition: all 0.25s ease;
 }
 
 .card:hover {
-    background-color: var(--bg-card-hover);
-    transform: translateY(-5px);
+    transform: translateY(-3px);
+    box-shadow: var(--sombra-hover);
     border-color: var(--azul-destaque);
 }
 
+.card-header-linha {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.card-icone {
+    font-size: 1.4rem;
+}
+
 .card h3 {
-    font-size: 1.25rem;
-    color: var(--azul-destaque);
-    margin-bottom: 12px;
-    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--texto-principal);
+    font-weight: 700;
 }
 
 .card p {
-    font-size: 0.95rem;
+    font-size: 0.94rem;
+    color: var(--texto-secundario);
+    line-height: 1.55;
+}
+
+/* ------------------------------------------------------------------------------
+   5. GRADE ASSIMÉTRICA EQUILIBRADA (NOTÍCIAS + MÓDULOS | NRs NA LATERAL)
+   ------------------------------------------------------------------------------ */
+.portal-layout-duplo {
+    display: grid;
+    grid-template-columns: 2.15fr 1fr;
+    gap: 26px;
+    align-items: stretch;
+}
+
+.coluna-principal {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.coluna-lateral {
+    display: flex;
+    flex-direction: column;
+}
+
+.coluna-lateral .secao-portal {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.secao-portal {
+    background-color: var(--bg-card);
+    border: 1px solid var(--borda-clara);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: var(--sombra-card);
+}
+
+.secao-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--borda-clara);
+}
+
+.tag-secao {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    color: var(--azul-destaque);
+    margin-bottom: 4px;
+}
+
+.tag-verde {
+    color: var(--verde-sucesso);
+}
+
+.secao-cabecalho h2 {
+    font-size: 1.35rem;
+    color: var(--texto-principal);
+    font-weight: 800;
+}
+
+.status-feed {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--verde-sucesso);
+    background-color: #dcfce7;
+    border: 1px solid #86efac;
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+
+.subtitulo-portal {
+    font-size: 1.06rem;
+    color: var(--texto-principal);
+    margin-bottom: 14px;
+    font-weight: 700;
+}
+
+.espaco-topo {
+    margin-top: 28px;
+}
+
+/* Grid de Notícias com Capa Visual */
+.grid-noticias {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.card-noticia {
+    background-color: var(--bg-card-suave);
+    border: 1px solid var(--borda-clara);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.25s ease;
+}
+
+.card-noticia:hover {
+    background-color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: var(--sombra-hover);
+}
+
+/* Faixa Visual Ilustrada no Topo de cada Card */
+.card-capa {
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ffffff;
+}
+
+.capa-azul {
+    background: linear-gradient(135deg, #0f2942 0%, #0284c7 100%);
+}
+
+.capa-amber {
+    background: linear-gradient(135deg, #1e293b 0%, #b45309 100%);
+}
+
+.capa-tag {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    background-color: rgba(255, 255, 255, 0.16);
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+.capa-icone {
+    font-size: 1.2rem;
+}
+
+.noticia-corpo {
+    padding: 18px 20px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.noticia-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 0.75rem;
+}
+
+.noticia-fonte {
+    font-weight: 700;
+    color: var(--azul-destaque);
+    text-transform: uppercase;
+}
+
+.fonte-amber {
+    color: var(--amber-destaque);
+}
+
+.noticia-data {
+    color: var(--texto-secundario);
+}
+
+.card-noticia h4 {
+    font-size: 1rem;
+    color: var(--texto-principal);
+    margin-bottom: 8px;
+    line-height: 1.38;
+    font-weight: 700;
+}
+
+.card-noticia p {
+    font-size: 0.89rem;
     color: var(--texto-secundario);
     line-height: 1.5;
+    margin-bottom: 14px;
+    flex: 1;
 }
 
-/* ------------------------------------------------------------------------------
-   SEÇÃO: IMPORTÂNCIA DO DIMENSIONAMENTO DE FROTA
-   ------------------------------------------------------------------------------ */
-.importancia-frota {
-    background-color: var(--bg-card);
-    padding: 35px 40px;
-    border-radius: 12px;
-    border: 1px solid var(--borda);
+.link-noticia {
+    color: var(--azul-destaque);
+    text-decoration: none;
+    font-size: 0.86rem;
+    font-weight: 700;
+    align-self: flex-start;
+}
+
+.link-noticia:hover {
+    text-decoration: underline;
+}
+
+.link-amber {
+    color: var(--amber-destaque);
+}
+
+/* Grid de Módulos Operacionais (preenche o espaço inferior com conteúdo rico) */
+.grid-modulos-mini {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.modulo-item {
+    background-color: var(--bg-card-suave);
+    border: 1px solid var(--borda-clara);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.2s ease;
+}
+
+.modulo-item:hover {
+    background-color: #ffffff;
+    border-color: var(--verde-sucesso);
+    transform: translateY(-2px);
+}
+
+.modulo-badge {
+    background-color: #0f172a;
+    color: var(--azul-claro);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 5px 8px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.modulo-item h4 {
+    font-size: 0.94rem;
+    color: var(--texto-principal);
+    margin-bottom: 4px;
+    font-weight: 700;
+}
+
+.modulo-item p {
+    font-size: 0.82rem;
+    color: var(--texto-secundario);
+    line-height: 1.4;
+}
+
+/* Sidebar de Normas Regulamentadoras */
+.lista-normas-sidebar {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    flex: 1;
+}
+
+.card-norma {
+    background-color: var(--bg-card-suave);
+    border: 1px solid var(--borda-clara);
     border-left: 4px solid var(--verde-sucesso);
-    text-align: left;
+    border-radius: 10px;
+    padding: 18px;
+    transition: all 0.2s ease;
 }
 
-.importancia-frota h3 {
-    font-size: 1.35rem;
-    color: var(--texto-principal);
-    margin-bottom: 15px;
-    font-weight: 700;
+.card-norma:hover {
+    background-color: #ffffff;
+    box-shadow: var(--sombra-hover);
 }
 
-.importancia-frota p {
-    font-size: 0.98rem;
+.norma-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.badge-nr {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+
+.norma-foco {
+    font-size: 0.74rem;
     color: var(--texto-secundario);
-    line-height: 1.6;
-    margin-bottom: 12px;
-}
-
-.importancia-frota strong {
-    color: var(--azul-destaque);
     font-weight: 600;
 }
 
+.card-norma h3 {
+    font-size: 0.98rem;
+    color: var(--texto-principal);
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+.card-norma p {
+    font-size: 0.86rem;
+    color: var(--texto-secundario);
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.link-norma {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--verde-sucesso);
+    text-decoration: none;
+}
+
+.link-norma:hover {
+    text-decoration: underline;
+}
+
 /* ------------------------------------------------------------------------------
-   SEÇÃO SOBRE O SISTEMA (DETALHAMENTO TÉCNICO)
+   6. BLOCOS EDITORIAIS EM 2 COLUNAS NA BASE
    ------------------------------------------------------------------------------ */
-.sobre-sistema {
+.grid-editorial-duplo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px;
+}
+
+.bloco-editorial {
     background-color: var(--bg-card);
-    padding: 35px 40px;
+    padding: 30px 34px;
     border-radius: 12px;
-    border: 1px solid var(--borda);
-    border-left: 4px solid var(--azul-destaque);
+    border: 1px solid var(--borda-clara);
+    box-shadow: var(--sombra-card);
     text-align: left;
 }
 
-.sobre-sistema h3 {
-    font-size: 1.35rem;
+.borda-verde {
+    border-left: 5px solid var(--verde-sucesso);
+}
+
+.borda-azul {
+    border-left: 5px solid var(--azul-destaque);
+}
+
+.bloco-editorial h2 {
+    font-size: 1.32rem;
     color: var(--texto-principal);
-    margin-bottom: 15px;
+    margin-bottom: 12px;
+    font-weight: 800;
+}
+
+.bloco-editorial p {
+    font-size: 0.96rem;
+    color: var(--texto-secundario);
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.bloco-editorial p:last-child {
+    margin-bottom: 0;
+}
+
+.bloco-editorial strong {
+    color: var(--azul-destaque);
     font-weight: 700;
 }
 
-.sobre-sistema p {
-    font-size: 0.98rem;
-    color: var(--texto-secundario);
-    line-height: 1.6;
-}
+/* ------------------------------------------------------------------------------
+   7. RESPONSIVIDADE
+   ------------------------------------------------------------------------------ */
+@media (max-width: 1120px) {
+    .hero-grid,
+    .portal-layout-duplo,
+    .grid-editorial-duplo {
+        grid-template-columns: 1fr;
+    }
 
-.sobre-sistema strong {
-    color: var(--azul-destaque);
-    font-weight: 600;
+    .grid-noticias,
+    .beneficios,
+    .grid-modulos-mini {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
 }
 
 /* ------------------------------------------------------------------------------
-   RODAPÉ (FOOTER)
+   8. RODAPÉ INSTITUCIONAL
    ------------------------------------------------------------------------------ */
 footer {
     width: 100%;
-    padding: 25px 20px;
+    padding: 26px 20px;
     text-align: center;
-    background-color: rgba(21, 28, 44, 0.8);
-    border-top: 1px solid var(--borda);
-    margin-top: 40px;
-    color: var(--texto-secundario);
+    background-color: var(--nav-bg);
+    color: #94a3b8;
     font-size: 0.9rem;
     display: flex;
     flex-direction: column;
@@ -301,17 +737,16 @@ footer {
 }
 
 footer strong {
-    color: var(--texto-principal);
+    color: #ffffff;
 }
 
 footer a {
-    color: var(--azul-destaque);
+    color: var(--azul-claro);
     text-decoration: none;
-    font-weight: 500;
-    transition: color 0.2s ease;
+    font-weight: 600;
 }
 
 footer a:hover {
-    color: var(--verde-sucesso);
+    color: #ffffff;
     text-decoration: underline;
 }

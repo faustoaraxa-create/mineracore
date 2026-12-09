@@ -1,0 +1,482 @@
+/* =============================================================================
+   VARIÁVEIS DE CORES E RESET BASE DO MÓDULO PLANO DE FOGO
+   ============================================================================= */
+:root {
+    --fundo-principal: #0b1120;
+    --fundo-card: #131c31;
+    --fundo-input: #0f172a;
+    --borda-sutil: #26334d;
+    --texto-principal: #f8fafc;
+    --texto-secundario: #94a3b8;
+    --destaque-amber: #f59e0b;
+    --destaque-amber-hover: #d97706;
+    --destaque-verde: #10b981;
+    --destaque-azul: #38bdf8;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--fundo-principal);
+    color: var(--texto-principal);
+    line-height: 1.5;
+    padding-bottom: 40px;
+}
+
+/* =============================================================================
+   BARRA SUPERIOR DE NAVEGAÇÃO
+   ============================================================================= */
+.navbar {
+    background-color: var(--fundo-card);
+    border-bottom: 1px solid var(--borda-sutil);
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.navbar-marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--texto-principal);
+}
+
+.navbar-marca span {
+    color: var(--destaque-amber);
+}
+
+.btn-voltar {
+    background-color: transparent;
+    border: 1px solid var(--borda-sutil);
+    color: var(--texto-secundario);
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.btn-voltar:hover {
+    border-color: var(--destaque-amber);
+    color: var(--texto-principal);
+}
+
+/* =============================================================================
+   CONTAINER PRINCIPAL E CABEÇALHO DO MÓDULO
+   ============================================================================= */
+.container {
+    max-width: 1200px;
+    margin: 28px auto;
+    padding: 0 20px;
+}
+
+.cabecalho-modulo {
+    margin-bottom: 24px;
+}
+
+.cabecalho-modulo h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.cabecalho-modulo p {
+    color: var(--texto-secundario);
+    font-size: 0.95rem;
+}
+
+/* =============================================================================
+   CARTÕES E FORMULÁRIO DE ENTRADA
+   ============================================================================= */
+.card {
+    background-color: var(--fundo-card);
+    border: 1px solid var(--borda-sutil);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.card-sem-margem {
+    margin-bottom: 0;
+}
+
+.card-titulo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--destaque-amber);
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--borda-sutil);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.titulo-secao-secundaria {
+    margin-top: 28px;
+}
+
+.grid-formulario {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+}
+
+.campo-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo-grupo label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--texto-secundario);
+}
+
+.campo-grupo input,
+.campo-grupo select {
+    background-color: var(--fundo-input);
+    border: 1px solid var(--borda-sutil);
+    color: var(--texto-principal);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.campo-grupo input:focus,
+.campo-grupo select:focus {
+    border-color: var(--destaque-amber);
+}
+
+.dica-campo {
+    font-size: 0.75rem;
+    color: var(--texto-secundario);
+}
+
+.acoes-formulario {
+    margin-top: 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-calcular {
+    background-color: var(--destaque-amber);
+    color: #0b1120;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-calcular:hover {
+    background-color: var(--destaque-amber-hover);
+}
+
+/* =============================================================================
+   CABEÇALHO DO RELATÓRIO E BOTÃO DE IMPRESSÃO
+   ============================================================================= */
+.cabecalho-relatorio {
+    background-color: var(--fundo-card);
+    border: 1px solid var(--borda-sutil);
+    border-left: 4px solid var(--destaque-amber);
+    border-radius: 10px;
+    padding: 18px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.tag-relatorio {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--destaque-amber);
+    margin-bottom: 4px;
+}
+
+.cabecalho-relatorio h2 {
+    font-size: 1.25rem;
+    color: var(--texto-principal);
+    margin-bottom: 2px;
+}
+
+.cabecalho-relatorio p {
+    font-size: 0.9rem;
+    color: var(--texto-secundario);
+}
+
+.btn-imprimir {
+    background-color: var(--fundo-input);
+    border: 1px solid var(--destaque-azul);
+    color: var(--destaque-azul);
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-imprimir:hover {
+    background-color: var(--destaque-azul);
+    color: #0b1120;
+}
+
+/* =============================================================================
+   GRID DE RESULTADOS (CARDS DE KPIs)
+   ============================================================================= */
+.grid-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.kpi-card {
+    background-color: var(--fundo-card);
+    border: 1px solid var(--borda-sutil);
+    border-left: 4px solid var(--destaque-amber);
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.kpi-card.verde {
+    border-left-color: var(--destaque-verde);
+}
+
+.kpi-card.azul {
+    border-left-color: var(--destaque-azul);
+}
+
+.kpi-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--texto-secundario);
+    margin-bottom: 4px;
+}
+
+.kpi-valor {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--texto-principal);
+}
+
+.kpi-subtexto {
+    font-size: 0.8rem;
+    color: var(--texto-secundario);
+    margin-top: 4px;
+}
+
+/* =============================================================================
+   ÁREA DE DETALHES DO FURO E DESENHO DA MALHA (CANVAS)
+   ============================================================================= */
+.grid-visualizacao {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 24px;
+}
+
+@media (max-width: 850px) {
+    .grid-visualizacao {
+        grid-template-columns: 1fr;
+    }
+}
+
+.lista-parametros {
+    list-style: none;
+}
+
+.lista-parametros li {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--borda-sutil);
+    font-size: 0.9rem;
+}
+
+.lista-parametros li:last-child {
+    border-bottom: none;
+}
+
+.lista-parametros span.valor {
+    font-weight: 700;
+    color: var(--texto-principal);
+}
+
+.canvas-wrapper {
+    background-color: var(--fundo-input);
+    border: 1px solid var(--borda-sutil);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+canvas {
+    width: 100%;
+    max-width: 650px;
+    height: 360px;
+    border-radius: 4px;
+}
+
+.legenda-canvas {
+    display: flex;
+    gap: 20px;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: var(--texto-secundario);
+}
+
+.legenda-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bolinha {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.bolinha-face {
+    background-color: var(--destaque-azul);
+}
+
+.bolinha-furo {
+    background-color: var(--destaque-amber);
+}
+
+.bolinha-linha {
+    background-color: var(--destaque-verde);
+}
+
+/* Rodapé de assinaturas fica oculto na tela normal e só aparece na impressão */
+.rodape-impressao {
+    display: none;
+}
+
+/* =============================================================================
+   REGRAS DE IMPRESSÃO (FOLHA A4 LIMPA E ECONÔMICA)
+   ============================================================================= */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 12mm;
+    }
+
+    body {
+        background-color: #ffffff !important;
+        color: #111827 !important;
+        padding-bottom: 0;
+    }
+
+    /* Esconde tudo o que não faz parte do relatório impresso */
+    .nao-imprimir {
+        display: none !important;
+    }
+
+    .container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .cabecalho-relatorio,
+    .card,
+    .kpi-card {
+        background-color: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .cabecalho-relatorio h2,
+    .kpi-valor,
+    .lista-parametros span.valor {
+        color: #0f172a !important;
+    }
+
+    .card-titulo,
+    .tag-relatorio {
+        color: #b45309 !important;
+        border-bottom-color: #cbd5e1 !important;
+    }
+
+    .cabecalho-relatorio p,
+    .kpi-label,
+    .kpi-subtexto,
+    .lista-parametros li,
+    .legenda-canvas {
+        color: #334155 !important;
+    }
+
+    .lista-parametros li {
+        border-bottom-color: #e2e8f0 !important;
+        padding: 6px 0;
+    }
+
+    .grid-kpis {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .grid-visualizacao {
+        grid-template-columns: 1fr 1.3fr;
+        gap: 14px;
+    }
+
+    .canvas-wrapper {
+        background-color: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* Exibe o bloco de assinaturas técnicas no final da página A4 */
+    .rodape-impressao {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-top: 36px;
+        padding-top: 12px;
+        break-inside: avoid;
+    }
+
+    .assinatura-box {
+        text-align: center;
+        font-size: 0.85rem;
+        color: #334155;
+    }
+
+    .linha-assinatura {
+        border-top: 1px solid #475569;
+        margin-bottom: 6px;
+    }
+}

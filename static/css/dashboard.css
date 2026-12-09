@@ -1,8 +1,8 @@
 /* ==========================================================================
-   DASHBOARD CSS - MINERACORE (Layout Completo e Autônomo)
+   DASHBOARD CSS - MINERACORE
+   Widescreen 5 Colunas + Fundo de Mineração Nítido + Glassmorphism + Drag&Drop
    ========================================================================== */
 
-/* Estilos Globais da Página do Dashboard */
 * {
     margin: 0;
     padding: 0;
@@ -11,26 +11,51 @@
 }
 
 body {
-    background-color: #0b0f19;
+    position: relative;
+    background-color: #080c16;
     color: #f8fafc;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
+    overflow-x: hidden;
 }
 
-/* Cabeçalho com botão de voltar, ações à direita, status e título */
+/* Imagem Local de Mineração (static/img/mina-fundo.jpg) com Película Equilibrada */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(
+            180deg,
+            rgba(8, 12, 22, 0.38) 0%,
+            rgba(11, 15, 25, 0.48) 50%,
+            rgba(8, 12, 22, 0.62) 100%
+        ),
+        url("../img/mina-fundo.jpg");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Cabeçalho Translúcido */
 header {
     width: 100%;
-    padding: 20px 20px 24px 20px;
-    background-color: #111827;
-    border-bottom: 1px solid #1f2937;
+    padding: 18px 24px 22px 24px;
+    background-color: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
 }
 
 .topo-acoes {
-    max-width: 1200px;
-    width: 90%;
-    margin: 0 auto 12px auto;
+    max-width: 1480px;
+    width: 95%;
+    margin: 0 auto 10px auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -50,9 +75,9 @@ header {
     align-items: center;
     gap: 8px;
     padding: 8px 16px;
-    background-color: #0b0f19;
-    color: #cbd5e1;
-    border: 1px solid #1f2937;
+    background-color: rgba(15, 23, 42, 0.72);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.28);
     border-radius: 8px;
     text-decoration: none;
     font-size: 0.88rem;
@@ -61,9 +86,9 @@ header {
 }
 
 .btn-voltar-inicio:hover {
-    background-color: #1f2937;
+    background-color: rgba(30, 41, 59, 0.92);
     color: #ffffff;
-    border-color: #3b82f6;
+    border-color: #38bdf8;
     transform: translateX(-2px);
 }
 
@@ -72,9 +97,9 @@ header {
     align-items: center;
     gap: 8px;
     padding: 7px 16px;
-    background: rgba(56, 189, 248, 0.12);
+    background: rgba(15, 23, 42, 0.75);
     color: #38bdf8;
-    border: 1px solid rgba(56, 189, 248, 0.45);
+    border: 1px solid rgba(56, 189, 248, 0.5);
     border-radius: 999px;
     text-decoration: none;
     font-size: 0.82rem;
@@ -83,18 +108,18 @@ header {
 }
 
 .btn-analise-ia:hover {
-    background: rgba(56, 189, 248, 0.22);
+    background: rgba(56, 189, 248, 0.25);
     color: #ffffff;
     border-color: #38bdf8;
-    box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
     transform: translateY(-1px);
 }
 
 .status-sistema {
     font-size: 0.78rem;
-    color: #38bdf8;
-    background: rgba(56, 189, 248, 0.1);
-    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: #34d399;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(16, 185, 129, 0.4);
     padding: 6px 14px;
     border-radius: 999px;
     font-weight: 600;
@@ -108,27 +133,29 @@ header {
 header h1 {
     font-size: 2.2rem;
     font-weight: 800;
-    letter-spacing: 1.5px;
-    color: #f8fafc;
+    letter-spacing: 1.8px;
+    color: #ffffff;
     text-transform: uppercase;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
 }
 
 header p {
     color: #38bdf8;
-    font-size: 0.95rem;
-    margin-top: 5px;
-    font-weight: 500;
+    font-size: 0.96rem;
+    margin-top: 4px;
+    font-weight: 600;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
 }
 
-/* Barra de Filtros por Área e Busca Rápida */
+/* Barra de Filtros, Busca e Reset */
 .barra-controles-dashboard {
-    max-width: 1200px;
-    width: 90%;
-    margin: 20px auto 0 auto;
+    max-width: 1480px;
+    width: 95%;
+    margin: 18px auto 0 auto;
     padding: 12px 16px;
-    background-color: #0b0f19;
-    border: 1px solid #1f2937;
-    border-radius: 10px;
+    background-color: rgba(11, 15, 25, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -143,9 +170,9 @@ header p {
 }
 
 .btn-filtro {
-    background-color: #111827;
-    color: #9ca3af;
-    border: 1px solid #1f2937;
+    background-color: rgba(15, 23, 42, 0.78);
+    color: #e2e8f0;
+    border: 1px solid rgba(148, 163, 184, 0.25);
     padding: 7px 14px;
     border-radius: 999px;
     font-size: 0.82rem;
@@ -155,207 +182,293 @@ header p {
 }
 
 .btn-filtro:hover {
-    color: #f8fafc;
-    border-color: #3b82f6;
+    color: #ffffff;
+    border-color: #38bdf8;
 }
 
 .btn-filtro.ativo {
     background-color: #2563eb;
     color: #ffffff;
-    border-color: #2563eb;
+    border-color: #38bdf8;
+    box-shadow: 0 2px 12px rgba(37, 99, 235, 0.45);
+}
+
+.controles-direita-barra {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-resetar-ordem {
+    background-color: rgba(15, 23, 42, 0.78);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-resetar-ordem:hover {
+    color: #ffffff;
+    border-color: #38bdf8;
+    background-color: rgba(56, 189, 248, 0.2);
 }
 
 .caixa-busca-dashboard {
-    flex: 1;
-    min-width: 240px;
+    min-width: 260px;
     max-width: 340px;
 }
 
 .caixa-busca-dashboard input {
     width: 100%;
     padding: 8px 14px;
-    font-size: 0.86rem;
-    background-color: #111827;
+    font-size: 0.85rem;
+    background-color: rgba(15, 23, 42, 0.85);
     color: #f8fafc;
-    border: 1px solid #1f2937;
+    border: 1px solid rgba(148, 163, 184, 0.28);
     border-radius: 999px;
 }
 
 .caixa-busca-dashboard input:focus {
     outline: none;
-    border-color: #3b82f6;
+    border-color: #38bdf8;
 }
 
-/* Área principal empurra o rodapé para o fundo da tela */
+/* Área Principal Expandida (1480px) */
 main {
-    max-width: 1200px;
-    width: 90%;
-    margin: 28px auto 35px auto;
+    max-width: 1480px;
+    width: 95%;
+    margin: 18px auto 34px auto;
     flex: 1;
 }
 
-/* Grelha 3 colunas no Desktop e Cartões dos Módulos */
-.grid-modulos {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 28px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 10px 0;
+.dica-arrastar {
+    display: inline-block;
+    float: right;
+    font-size: 0.8rem;
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(8px);
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    margin-bottom: 14px;
 }
 
+/* Grid em 5 Colunas no Desktop (2 Fileiras Limpas de 5 Cards = 10 Módulos) */
+.grid-modulos {
+    clear: both;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* Cartões Translúcidos (Vidro Fosco para Deixar a Mina Visível ao Fundo) */
 .card-modulo {
     position: relative;
-    background: #111827;
-    border: 1px solid #1f2937;
-    border-radius: 12px;
-    padding: 26px 24px;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 14px;
+    padding: 20px 18px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    cursor: grab;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+}
+
+.card-modulo:active {
+    cursor: grabbing;
 }
 
 .card-modulo:hover {
-    transform: translateY(-5px);
-    border-color: #3b82f6;
-    box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.18);
-    background: #161f32;
+    transform: translateY(-4px);
+    border-color: #38bdf8;
+    background: rgba(15, 23, 42, 0.85);
+    box-shadow: 0 12px 28px rgba(56, 189, 248, 0.22);
 }
 
-/* Etiqueta de Etapa do Fluxo de Mina */
-.etapa-modulo {
-    display: inline-block;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    color: #6b7280;
+/* Estados Visuais do Drag & Drop */
+.card-modulo.arrastando {
+    opacity: 0.45;
+    transform: scale(0.97);
+    border: 2px dashed #38bdf8;
+}
+
+.card-modulo.alvo-soltar {
+    border: 2px solid #22c55e;
+    box-shadow: 0 0 24px rgba(34, 197, 94, 0.4);
+    transform: scale(1.02);
+}
+
+.card-topo-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
     margin-bottom: 12px;
+}
+
+.etapa-modulo {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    color: #cbd5e1;
+}
+
+.alca-arrastar {
+    font-size: 0.95rem;
+    color: #94a3b8;
+    padding: 2px 5px;
+    border-radius: 4px;
+    line-height: 1;
+    user-select: none;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.card-modulo:hover .alca-arrastar {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.16);
 }
 
 .card-corpo {
     display: flex;
     flex-direction: column;
-    margin-bottom: 24px;
+    margin-bottom: 18px;
 }
 
-/* Caixa moderna para os ícones SVG */
+/* Caixa dos Ícones SVG */
 .icone-box {
-    width: 46px;
-    height: 46px;
+    width: 42px;
+    height: 42px;
     border-radius: 10px;
-    background: rgba(37, 99, 235, 0.14);
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    background: rgba(37, 99, 235, 0.22);
+    border: 1px solid rgba(59, 130, 246, 0.42);
     color: #38bdf8;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
     transition: all 0.25s ease;
 }
 
 .icone-box svg {
-    width: 23px;
-    height: 23px;
+    width: 21px;
+    height: 21px;
 }
 
-.card-modulo:hover .icone-box {
-    background: rgba(37, 99, 235, 0.25);
-    border-color: #38bdf8;
-}
-
-/* Base comum para todos os Badges dos Cards */
+/* Badges dos Cards */
 .badge-novo,
 .badge-britagem,
-.badge-diesel {
+.badge-diesel,
+.badge-detonacao {
     position: absolute;
-    top: 18px;
-    right: 18px;
-    font-size: 0.70rem;
+    top: 44px;
+    right: 16px;
+    font-size: 0.64rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    padding: 4px 10px;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
     border-radius: 20px;
 }
 
-/* Destaque sutil no Card de Máquinas (Handbook IA) */
+/* Destaque Detonação / Plano de Fogo */
+.card-detonacao {
+    border-color: rgba(239, 68, 68, 0.48);
+}
+
+.card-detonacao:hover {
+    border-color: #f87171;
+    box-shadow: 0 12px 28px rgba(239, 68, 68, 0.25);
+}
+
+.icone-detonacao {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #f87171;
+}
+
+.badge-detonacao {
+    background: rgba(239, 68, 68, 0.22);
+    color: #fecaca;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+/* Destaque Máquinas */
 .card-destaque {
-    border: 1px solid rgba(59, 130, 246, 0.45);
+    border-color: rgba(59, 130, 246, 0.48);
 }
 
 .badge-novo {
-    background: rgba(37, 99, 235, 0.2);
-    color: #38bdf8;
-    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(37, 99, 235, 0.25);
+    color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.45);
 }
 
-/* Destaque em Verde-Esmeralda para o Card de Alimentação da Britagem */
+/* Destaque Verde-Esmeralda (Britagem e PRO) */
 .card-britagem {
-    border: 1px solid rgba(16, 185, 129, 0.45);
+    border-color: rgba(16, 185, 129, 0.48);
 }
 
 .card-britagem:hover {
     border-color: #10b981;
-    box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.18);
+    box-shadow: 0 12px 28px rgba(16, 185, 129, 0.25);
 }
 
 .icone-britagem {
-    background: rgba(16, 185, 129, 0.14);
-    border-color: rgba(16, 185, 129, 0.35);
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(16, 185, 129, 0.45);
     color: #34d399;
-}
-
-.card-britagem:hover .icone-britagem {
-    background: rgba(16, 185, 129, 0.24);
-    border-color: #34d399;
 }
 
 .badge-britagem {
-    background: rgba(16, 185, 129, 0.16);
-    color: #34d399;
-    border: 1px solid rgba(16, 185, 129, 0.38);
+    background: rgba(16, 185, 129, 0.22);
+    color: #a7f3d0;
+    border: 1px solid rgba(16, 185, 129, 0.45);
 }
 
-/* Destaque em Âmbar/Dourado para os Cards de Consumo e Simulador de Diesel */
+/* Destaque Âmbar/Dourado (Diesel) */
 .card-diesel {
-    border: 1px solid rgba(245, 158, 11, 0.38);
+    border-color: rgba(245, 158, 11, 0.45);
 }
 
 .card-diesel:hover {
     border-color: #f59e0b;
-    box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.15);
+    box-shadow: 0 12px 28px rgba(245, 158, 11, 0.22);
 }
 
 .icone-diesel {
-    background: rgba(245, 158, 11, 0.14);
-    border-color: rgba(245, 158, 11, 0.35);
+    background: rgba(245, 158, 11, 0.22);
+    border-color: rgba(245, 158, 11, 0.45);
     color: #fbbf24;
-}
-
-.card-diesel:hover .icone-diesel {
-    background: rgba(245, 158, 11, 0.24);
-    border-color: #fbbf24;
 }
 
 .badge-diesel {
-    background: rgba(245, 158, 11, 0.15);
-    color: #fbbf24;
-    border: 1px solid rgba(245, 158, 11, 0.35);
+    background: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, 0.45);
 }
 
 .card-modulo h2 {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: #f3f4f6;
-    margin-bottom: 10px;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 8px;
 }
 
 .card-modulo p {
-    font-size: 0.9rem;
-    color: #9ca3af;
-    line-height: 1.5;
+    font-size: 0.85rem;
+    color: #e2e8f0;
+    line-height: 1.48;
 }
 
 .card-modulo a {
@@ -370,8 +483,8 @@ main {
     color: #ffffff;
     border: none;
     border-radius: 8px;
-    padding: 12px 16px;
-    font-size: 0.95rem;
+    padding: 10px 14px;
+    font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.2s ease, transform 0.1s ease;
@@ -388,42 +501,46 @@ main {
 .mensagem-vazia-dashboard {
     display: none;
     text-align: center;
-    color: #9ca3af;
+    color: #f8fafc;
+    background: rgba(15, 23, 42, 0.78);
+    padding: 14px 20px;
+    border-radius: 10px;
     margin-top: 32px;
     font-size: 0.95rem;
 }
 
-/* Rodapé Institucional no Fundo da Página */
+/* Rodapé Translúcido */
 .rodape-mineracore {
     width: 100%;
     margin-top: auto;
-    padding: 22px 20px;
-    background-color: #111827;
-    border-top: 1px solid #1f2937;
+    padding: 18px 20px;
+    background-color: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
     text-align: center;
 }
 
 .rodape-conteudo {
-    max-width: 1200px;
+    max-width: 1480px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
 }
 
 .rodape-marca {
-    color: #9ca3af;
-    font-size: 0.88rem;
+    color: #e2e8f0;
+    font-size: 0.86rem;
 }
 
 .rodape-marca strong {
-    color: #f8fafc;
+    color: #ffffff;
     letter-spacing: 0.5px;
 }
 
 .rodape-autor {
-    color: #6b7280;
-    font-size: 0.80rem;
+    color: #cbd5e1;
+    font-size: 0.78rem;
 }
 
 .rodape-autor strong {
@@ -431,21 +548,40 @@ main {
     font-weight: 600;
 }
 
-/* Responsividade para Tablets e Celulares */
-@media (max-width: 960px) {
+/* Responsividade Progressiva */
+@media (max-width: 1320px) {
+    .grid-modulos {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (max-width: 1040px) {
+    .grid-modulos {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 780px) {
     .grid-modulos {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 540px) {
     .topo-acoes {
         flex-direction: column;
         gap: 10px;
     }
 
+    .dica-arrastar {
+        float: none;
+        display: block;
+        text-align: center;
+    }
+
     .caixa-busca-dashboard {
         max-width: 100%;
+        width: 100%;
     }
 
     .grid-modulos {
