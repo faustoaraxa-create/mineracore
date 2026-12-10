@@ -1,5 +1,12 @@
+import html
 import logging
+import re
 import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime
+from email.utils import parsedate_to_datetime
 
 logger = logging.getLogger("mineracore.noticias")
 
@@ -105,54 +112,81 @@ NORMAS_MINERACAO = [
 ]
 
 
-def _buscar_no_duckduckgo(consulta: str, categoria_padrao: str, limite: int = 3) -> list:
-    """
-    Busca notícias reais na internet via duckduckgo-search.
-    Tenta primeiro o endpoint de notícias; se vier vazio, tenta a busca web geral.
-    """
+# Remove tags HTML e espaços duplicados da descrição bruta vinda do feed RSS
+def _limpar_html(texto: str) -> str:
+    sem_tags = re.sub(r"<[^>]+>", " ", html.unescape(texto or ""))
+    return re.sub(r"\s+", " ", sem_tags).strip()
+
+
+# Consulta o Google News RSS, extrai título, fonte, data, resumo e link, e devolve a lista formatada
+def _buscar_rss_google(consulta: str, categoria_padrao: str, limite: int = 3) -> list:
     try:
-        from duckduckgo_search import DDGS
+        query_encoded = urllib.parse.quote(consulta)
+        url_rss = f"https://news.google.com/rss/search?q={query_encoded}&hl=pt-BR&gl=BR&ceid=BR:pt-419"
+        requisicao = urllib.request.Request(url_rss, headers={"User-Agent": "Mozilla/5.0"})
 
+        with urllib.request.urlopen(requisicao, timeout=8) as resposta:
+            xml_bruto = resposta.read()
+
+        raiz = ET.fromstring(xml_bruto)
         resultados_formatados = []
-        with DDGS() as ddgs:
-            brutos = list(ddgs.news(consulta, region="br-pt", safesearch="moderate", max_results=limite) or [])
 
-            # Segunda tentativa na busca web caso o feed de notícias esteja restrito
-            if not brutos:
-                brutos = list(ddgs.text(f"{consulta} notícias", region="br-pt", max_results=limite) or [])
+        for item in raiz.findall("./channel/item"):
+            titulo_bruto = (item.findtext("title") or "").strip()
+            url = (item.findtext("link") or "").strip()
+            if not titulo_bruto or not url.startswith("http"):
+                continue
 
-            for item in brutos:
-                titulo = (item.get("title") or "").strip()
-                url = (item.get("url") or item.get("href") or "").strip()
-                if not titulo or not url.startswith("http"):
-                    continue
+            # Separa título da matéria e nome do portal ("Título - Fonte")
+            partes = titulo_bruto.rsplit(" - ", 1)
+            titulo = partes[0].strip()
+            fonte = partes[1].strip() if len(partes) > 1 else "Portal Mineral"
 
-                resumo = (item.get("body") or "").strip()
-                if len(resumo) > 150:
-                    resumo = resumo[:147].rsplit(" ", 1)[0] + "..."
+            # Limpa e limita o resumo a 150 caracteres
+            resumo = _limpar_html(item.findtext("description") or "")
+            if resumo.startswith(titulo):
+                resumo = resumo[len(titulo):].strip(" -•")
+            if len(resumo) > 150:
+                resumo = resumo[:147].rsplit(" ", 1)[0] + "..."
 
-                resultados_formatados.append({
-                    "titulo": titulo,
-                    "resumo": resumo or "Acesse a publicação original para conferir todos os dados técnicos.",
-                    "fonte": (item.get("source") or "Portal Mineral").strip(),
-                    "categoria": categoria_padrao,
-                    "data": (item.get("date") or "Recente")[:10],
-                    "url": url,
-                })
-        return resultados_formatados[:limite]
+            # Formata a data de publicação para o padrão YYYY-MM-DD
+            pub_date = item.findtext("pubDate") or ""
+            try:
+                data_formatada = parsedate_to_datetime(pub_date).strftime("%Y-%m-%d")
+            except Exception:
+                data_formatada = datetime.now().strftime("%Y-%m-%d")
+
+            resultados_formatados.append({
+                "titulo": titulo,
+                "resumo": resumo or "Acesse a publicação original para conferir todos os dados técnicos.",
+                "fonte": fonte,
+                "categoria": categoria_padrao,
+                "data": data_formatada,
+                "url": url,
+            })
+
+            if len(resultados_formatados) >= limite:
+                break
+
+        return resultados_formatados
     except Exception as erro:
-        logger.warning("Falha ao buscar notícias (%s): %s", consulta, erro)
+        logger.warning("Falha ao buscar RSS (%s): %s", consulta, erro)
         return []
 
 
+# Gerencia o cache de 4 horas e entrega notícias, lançamentos de equipamentos e NRs para a rota principal
 def obter_dados_portal() -> dict:
-    """Retorna notícias, lançamentos de equipamentos e normas técnicas com cache de 4h."""
     agora = time.time()
     cache_expirado = (agora - _cache_portal["timestamp"]) > TEMPO_CACHE_SEGUNDOS
+    cache_vazio = not _cache_portal["noticias_mineracao"] or not _cache_portal["lancamentos_equipamentos"]
 
-    if cache_expirado or not _cache_portal["noticias_mineracao"]:
-        noticias = _buscar_no_duckduckgo("mineração Brasil lavra minério", "SETOR MINERAL", limite=3)
-        lancamentos = _buscar_no_duckduckgo("equipamentos mineração caminhão fora de estrada escavadeira", "FROTA & TECNOLOGIA", limite=3)
+    if cache_expirado or cache_vazio:
+        noticias = _buscar_rss_google("mineração OR ANM OR minério Brasil", "SETOR MINERAL", limite=3)
+        lancamentos = _buscar_rss_google(
+            '(Caterpillar OR Komatsu OR Epiroc OR Liebherr OR Sandvik OR Scania OR Volvo) AND (mineração OR "fora de estrada" OR escavadeira OR perfuratriz)',
+            "FROTA & TECNOLOGIA",
+            limite=3,
+        )
 
         _cache_portal["noticias_mineracao"] = noticias if noticias else NOTICIAS_FALLBACK
         _cache_portal["lancamentos_equipamentos"] = lancamentos if lancamentos else EQUIPAMENTOS_FALLBACK
