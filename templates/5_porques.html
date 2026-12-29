@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise 5 Porquês com IA — MineraCore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/5_porques.css') }}">
+</head>
+<body>
+    <!-- =======================================================================
+         1. BARRA SUPERIOR DO MÓDULO
+         ======================================================================= -->
+    <header class="topbar no-print">
+        <div class="topbar-inner">
+            <a href="{{ url_for('home') }}" class="marca-bloco">
+                <span class="marca-nome">MINERACORE</span>
+                <span class="marca-sep" aria-hidden="true">|</span>
+                <span class="marca-modulo">5 Porquês</span>
+                <span class="badge-ia">Agente IA</span>
+            </a>
+
+            <nav class="topbar-nav" aria-label="Navegação do módulo">
+                <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                <a href="{{ url_for('home') }}" class="nav-link">Início</a>
+                {% if current_user.is_authenticated %}
+                    <span class="usuario-pill">{{ current_user.nome }}</span>
+                    <a href="{{ url_for('auth.logout') }}" class="nav-link">Sair</a>
+                {# Futuro: descomentar quando o login público for ativado
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="nav-link nav-link-destaque">Entrar</a>
+                #}
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {# Mensagens vindas do flash() #}
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                {% for categoria, mensagem in mensagens %}
+                    <div class="alerta alerta-{{ categoria }} no-print" role="alert">{{ mensagem }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- ===================================================================
+             2. ÁREA DE TRABALHO (FORMULÁRIO + PAINEL INTERATIVO)
+             =================================================================== -->
+        <section class="workspace">
+            <!-- Coluna esquerda: Formulário -->
+            <div class="card coluna-formulario no-print">
+                <div class="card-header">
+                    <div>
+                        <h1 class="card-titulo">Descreva a Ocorrência</h1>
+                        <p class="card-subtitulo">O agente estrutura os 5 Porquês com foco em NRs</p>
+                    </div>
+                    <button type="button" id="btn-exemplo" class="btn-chip">Exemplo prático</button>
+                </div>
+
+                <form id="form-5-porques" method="POST" action="{{ url_for('porques.pagina_5_porques') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="campo">
+                        <label for="tipo_evento">Tipo de Evento</label>
+                        <input
+                            type="text"
+                            id="tipo_evento"
+                            name="tipo_evento"
+                            value="{{ dados.get('tipo_evento', '') }}"
+                            placeholder="Ex.: Quase acidente, desvio ou falha"
+                            required
+                        >
+                        <div class="chips-lista">
+                            <button type="button" class="btn-chip" data-target-input="tipo_evento" data-value="Quase Acidente">Quase Acidente</button>
+                            <button type="button" class="btn-chip" data-target-input="tipo_evento" data-value="Acidente sem Afastamento">Sem Afastamento</button>
+                            <button type="button" class="btn-chip" data-target-input="tipo_evento" data-value="Desvio de Procedimento">Desvio de PRO</button>
+                            <button type="button" class="btn-chip" data-target-input="tipo_evento" data-value="Falha Operacional">Falha Operacional</button>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="setor">Setor / Frente</label>
+                        <input
+                            type="text"
+                            id="setor"
+                            name="setor"
+                            value="{{ dados.get('setor', '') }}"
+                            placeholder="Ex.: Lavra, Transporte, Britagem"
+                            required
+                        >
+                        <div class="chips-lista">
+                            <button type="button" class="btn-chip" data-target-input="setor" data-value="Lavra">Lavra</button>
+                            <button type="button" class="btn-chip" data-target-input="setor" data-value="Transporte / Pista">Transporte</button>
+                            <button type="button" class="btn-chip" data-target-input="setor" data-value="Britagem">Britagem</button>
+                            <button type="button" class="btn-chip" data-target-input="setor" data-value="Manutenção / Oficina">Manutenção</button>
+                            <button type="button" class="btn-chip" data-target-input="setor" data-value="Detonação">Detonação</button>
+                        </div>
+                    </div>
+
+                    {% set norma_sel = dados.get('norma', 'NR-22') %}
+                    <div class="campo">
+                        <label id="label-norma">Norma de Referência</label>
+                        <div class="nr-grid" role="radiogroup" aria-labelledby="label-norma">
+                            <label class="nr-opcao">
+                                <input type="radio" name="norma" value="NR-22" {% if norma_sel == 'NR-22' %}checked{% endif %} required>
+                                <span class="nr-box"><strong>NR-22</strong><span>Segurança na Mineração</span></span>
+                            </label>
+                            <label class="nr-opcao">
+                                <input type="radio" name="norma" value="NR-11" {% if norma_sel == 'NR-11' %}checked{% endif %}>
+                                <span class="nr-box"><strong>NR-11</strong><span>Transporte e Içamento</span></span>
+                            </label>
+                            <label class="nr-opcao">
+                                <input type="radio" name="norma" value="NR-12" {% if norma_sel == 'NR-12' %}checked{% endif %}>
+                                <span class="nr-box"><strong>NR-12</strong><span>Máquinas e Equipamentos</span></span>
+                            </label>
+                            <label class="nr-opcao">
+                                <input type="radio" name="norma" value="NR-01" {% if norma_sel == 'NR-01' %}checked{% endif %}>
+                                <span class="nr-box"><strong>NR-01</strong><span>GRO / PGR</span></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="descricao">
+                            <span>Descrição do Ocorrido</span>
+                            <span id="contador-descricao" class="contador">0 caracteres</span>
+                        </label>
+                        <textarea
+                            id="descricao"
+                            name="descricao"
+                            placeholder="Conte o que aconteceu, em qual atividade, equipamento envolvido e condições do local..."
+                            required
+                        >{{ dados.get('descricao', '') }}</textarea>
+                    </div>
+
+                    <button type="submit" id="btn-gerar" class="btn-principal">
+                        Gerar Análise com IA
+                    </button>
+                    <p class="nota-form">A IA não inventa nomes, datas ou medições — sinaliza o que validar em campo.</p>
+                </form>
+            </div>
+
+            <!-- Coluna direita: Painel interativo de resultado -->
+            <div class="card painel-resultado">
+                <!-- Cabeçalho exclusivo de impressão A4 -->
+                <div class="print-header">
+                    <div>
+                        <h1>MINERACORE — Análise dos 5 Porquês</h1>
+                        <span>Relatório técnico de investigação e ações corretivas</span>
+                    </div>
+                    <span id="print-data"></span>
+                </div>
+
+                <!-- Estado inicial -->
+                <div id="estado-vazio" class="estado-vazio {% if resultado_ia %}oculto{% endif %}">
+                    <div class="estado-icone" aria-hidden="true">5?</div>
+                    <h2>Pronto para investigar a causa raiz</h2>
+                    <p>Preencha os dados ao lado (ou clique em <strong>Exemplo prático</strong>) para o agente Gemini estruturar os 5 Porquês e o plano de ação.</p>
+                    <div class="dicas-vazio">
+                        <div class="dica-item">
+                            <strong>Cadeia Visual</strong>
+                            Passos do 1º ao 5º destacados com um clique
+                        </div>
+                        <div class="dica-item">
+                            <strong>Checklist Ativo</strong>
+                            Marque ações corretivas conforme revisar
+                        </div>
+                        <div class="dica-item">
+                            <strong>Pronto p/ A4</strong>
+                            Imprima ou gere PDF com campo de assinatura
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado de carregamento -->
+                <div id="estado-carregando" class="estado-carregando oculto" aria-live="polite">
+                    <div class="spinner" aria-hidden="true"></div>
+                    <p id="carregando-status" class="carregando-status" role="status">Lendo os dados da ocorrência...</p>
+                    <p class="carregando-dica">Isso costuma levar poucos segundos.</p>
+                </div>
+
+                <!-- Relatório interativo -->
+                <div id="relatorio-wrapper" class="{% if not resultado_ia %}oculto{% endif %}">
+                    <div class="relatorio-acoes no-print">
+                        <div class="acoes-grupo">
+                            <button type="button" id="btn-copiar" class="btn-secundario">Copiar</button>
+                            <button type="button" id="btn-editar" class="btn-secundario">Editar texto</button>
+                            <button type="button" id="btn-imprimir" class="btn-secundario">Imprimir / PDF</button>
+                        </div>
+
+                        {% if current_user.is_authenticated %}
+                            <div class="acoes-grupo">
+                                <span id="badge-salvo" class="badge-salvo oculto">Salvo no histórico</span>
+                                <form id="form-salvar" method="POST" action="{{ url_for('porques.salvar_analise') }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" id="salvar_tipo_evento" name="tipo_evento">
+                                    <input type="hidden" id="salvar_setor" name="setor">
+                                    <input type="hidden" id="salvar_norma" name="norma">
+                                    <input type="hidden" id="salvar_descricao" name="descricao">
+                                    <input type="hidden" id="salvar_resultado_ia" name="resultado_ia">
+                                    <button type="submit" class="btn-salvar">Salvar no histórico</button>
+                                </form>
+                            </div>
+                        {# Futuro: descomentar quando o login público for ativado
+                        {% else %}
+                            <div class="acoes-grupo">
+                                <a href="{{ url_for('auth.login') }}" class="link-login-salvar">Entrar para salvar</a>
+                            </div>
+                        #}
+                        {% endif %}
+                    </div>
+
+                    <div class="meta-grid">
+                        <div class="meta-item">
+                            <span class="meta-label">Tipo de Evento</span>
+                            <span id="meta-tipo" class="meta-valor" data-inicial="{{ dados.get('tipo_evento', '') }}">{{ dados.get('tipo_evento', '—') }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Setor / Frente</span>
+                            <span id="meta-setor" class="meta-valor" data-inicial="{{ dados.get('setor', '') }}">{{ dados.get('setor', '—') }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Norma</span>
+                            <span id="meta-norma" class="meta-valor" data-inicial="{{ dados.get('norma', '') }}">{{ dados.get('norma', '—') }}</span>
+                        </div>
+                    </div>
+
+                    <div class="print-descricao">
+                        <strong>Descrição do ocorrido:</strong>
+                        <p id="print-descricao-texto" data-inicial="{{ dados.get('descricao', '') }}"></p>
+                    </div>
+
+                    <div id="editor-box" class="editor-box oculto no-print">
+                        <textarea id="editor-textarea" aria-label="Editor de texto da análise"></textarea>
+                        <div class="editor-botoes">
+                            <button type="button" id="btn-cancelar-edicao" class="btn-secundario">Cancelar</button>
+                            <button type="button" id="btn-aplicar-edicao" class="btn-salvar">Aplicar edição</button>
+                        </div>
+                    </div>
+
+                    <div id="secoes-container" class="secoes-container"></div>
+
+                    <div class="print-assinaturas">
+                        <div class="assinatura-linha">Elaborado por</div>
+                        <div class="assinatura-linha">Supervisor / Responsável</div>
+                        <div class="assinatura-linha">Data / Visto Segurança</div>
+                    </div>
+                </div>
+
+                <!-- Transporte seguro do texto retornado no POST para o JS -->
+                <textarea id="resultado-ia-inicial" class="oculto" aria-hidden="true">{{ resultado_ia or '' }}</textarea>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             3. HISTÓRICO (VISÍVEL APENAS QUANDO AUTENTICADO)
+             =================================================================== -->
+        {% if current_user.is_authenticated %}
+            <section class="card historico-secao no-print">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-titulo">Meu Histórico</h2>
+                        <p class="card-subtitulo">Clique em uma análise salva para abrir novamente no painel acima</p>
+                    </div>
+                    <span class="contador">{{ historico | length }} registro(s)</span>
+                </div>
+
+                {% if historico %}
+                    <div class="historico-grid">
+                        {% for item in historico %}
+                            <button type="button" class="historico-card">
+                                <div class="historico-topo">
+                                    <span class="badge-norma hist-norma">{{ item.norma }}</span>
+                                    <span class="historico-data hist-data">{{ item.criado_em.strftime('%d/%m/%Y %H:%M') }}</span>
+                                </div>
+                                <div class="historico-evento hist-tipo">{{ item.tipo_evento }}</div>
+                                <div class="historico-setor hist-setor">{{ item.setor }}</div>
+                                <div class="historico-resumo hist-descricao">{{ item.descricao }}</div>
+                                <span class="hist-resultado oculto">{{ item.resultado_ia }}</span>
+                            </button>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="card-subtitulo">Nenhuma análise salva ainda. Gere uma acima e clique em <strong>Salvar no histórico</strong>.</p>
+                {% endif %}
+            </section>
+        {% endif %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/5_porques.js') }}"></script>
+</body>
+</html>

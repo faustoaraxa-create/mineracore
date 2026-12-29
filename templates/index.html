@@ -2,13 +2,13 @@
 <html lang="pt-BR">
 <head>
     <!-- =======================================================================
-         GOOGLE TAG MANAGER & RASTREAMENTO
+         GOOGLE TAG MANAGER
          ======================================================================= -->
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PSWCH4NZ"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
     </script>
 
     <!-- =======================================================================
@@ -19,7 +19,7 @@
     <meta name="google-site-verification" content="H14P6inY_32wQLQIc9wjFA-J6o3ZzLUvgxtWRTEraPo">
 
     <title>Mineracore — Inteligência Operacional e Dimensionamento de Frota na Mineração</title>
-    <meta name="description" content="Plataforma web de engenharia operacional para mineração: dimensionamento de frota fora de estrada, geometria de bancadas, plano de fogo, empolamento, normas NR 22 e notícias do setor mineral.">
+    <meta name="description" content="Plataforma web de engenharia operacional para mineração: análise de 5 Porquês com IA, dimensionamento de frota fora de estrada, geometria de bancadas, plano de fogo, empolamento, normas NR 22 e notícias do setor mineral.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://mineracore.com.br/">
 
@@ -27,7 +27,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Mineracore">
     <meta property="og:title" content="Mineracore — Inteligência Operacional na Mineração">
-    <meta property="og:description" content="Dimensionamento de frota, normas NR 22, lançamentos de equipamentos e notícias da mineração.">
+    <meta property="og:description" content="Análise 5 Porquês com IA, dimensionamento de frota, normas NR 22, lançamentos de equipamentos e notícias da mineração.">
     <meta property="og:url" content="https://mineracore.com.br/">
 
     <!-- Schema.org -->
@@ -39,7 +39,7 @@
       "url": "https://mineracore.com.br/",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Web",
-      "description": "Plataforma web para cálculos operacionais, dimensionamento de frota e planejamento de lavra na mineração."
+      "description": "Plataforma web para cálculos operacionais, análise 5 Porquês com IA, dimensionamento de frota e planejamento de lavra na mineração."
     }
     </script>
 
@@ -48,9 +48,9 @@
 <body id="inicio">
 
     <!-- =======================================================================
-         1. BARRA DE NAVEGAÇÃO SUPERIOR COM LOGO VETORIAL
+         1. BARRA DE NAVEGAÇÃO SUPERIOR
          ======================================================================= -->
-    <nav class="navbar">
+    <nav class="navbar" aria-label="Navegação principal">
         <div class="nav-container">
             <a href="#inicio" class="nav-brand">
                 <svg class="logo-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -71,13 +71,16 @@
                 <a href="#modulos-vitrine">Módulos</a>
                 <a href="#normas">Normas (NRs)</a>
                 <a href="#importancia">Engenharia</a>
-                <a href="{{ url_for('dashboard') }}" class="btn-nav-login">Entrar no Sistema</a>
+                <a href="{{ url_for('porques.pagina_5_porques') }}" class="btn-nav-ia">
+                    <span class="ponto-ia" aria-hidden="true"></span>
+                    5 Porquês com IA
+                </a>
             </div>
         </div>
     </nav>
 
     <!-- =======================================================================
-         2. VITRINE HERO DIVIDIDA EM 2 COLUNAS (TEXTO + ILUSTRAÇÃO TÉCNICA)
+         2. HERO (TEXTO + ILUSTRAÇÃO TÉCNICA)
          ======================================================================= -->
     <header class="hero-banner">
         <div class="hero-grid">
@@ -90,16 +93,21 @@
                     direto na rotina operacional.
                 </p>
                 <div class="hero-actions">
-                    <a href="{{ url_for('dashboard') }}" class="btn-entrar">Acessar Calculadoras &amp; Módulos</a>
+                    <a href="{{ url_for('dashboard') }}" class="btn-entrar">
+                        Acessar Calculadoras &amp; Módulos
+                    </a>
+                    <a href="{{ url_for('porques.pagina_5_porques') }}" class="btn-hero-ia">
+                        <span aria-hidden="true">⚡</span> Análise 5 Porquês com IA
+                    </a>
                 </div>
             </div>
 
             <div class="hero-visual">
                 <div class="painel-ilustracao">
                     <div class="ilustracao-topo">
-                        <span class="dot-vermelho"></span>
-                        <span class="dot-amarelo"></span>
-                        <span class="dot-verde"></span>
+                        <span class="dot-vermelho" aria-hidden="true"></span>
+                        <span class="dot-amarelo" aria-hidden="true"></span>
+                        <span class="dot-verde" aria-hidden="true"></span>
                         <span class="ilustracao-titulo">SIMULAÇÃO OPERACIONAL • LAVRA A CÉU ABERTO</span>
                     </div>
 
@@ -153,41 +161,39 @@
     </header>
 
     <!-- =======================================================================
-         3. CORPO PRINCIPAL EXPANDIDO (WIDESCREEN 1440PX)
+         3. CONTEÚDO PRINCIPAL
          ======================================================================= -->
     <main>
-        <!-- Barra de Pilares em 3 Colunas Largas -->
-        <section class="beneficios">
-            <div class="card">
+        <!-- Pilares em 3 Colunas -->
+        <section class="beneficios" aria-label="Pilares da plataforma">
+            <article class="card">
                 <div class="card-header-linha">
-                    <span class="card-icone">📐</span>
+                    <span class="card-icone" aria-hidden="true">📐</span>
                     <h3>Cálculos Operacionais</h3>
                 </div>
                 <p>Geometria de bancadas, plano de fogo, empolamento, frota, consumo de diesel e britagem em um só fluxo.</p>
-            </div>
+            </article>
 
-            <div class="card">
+            <article class="card">
                 <div class="card-header-linha">
-                    <span class="card-icone">📊</span>
+                    <span class="card-icone" aria-hidden="true">📊</span>
                     <h3>Padronização Técnica</h3>
                 </div>
                 <p>Relatórios prontos para impressão e indicadores padronizados para supervisores, técnicos e engenheiros.</p>
-            </div>
+            </article>
 
-            <div class="card">
+            <article class="card">
                 <div class="card-header-linha">
-                    <span class="card-icone">⚙️</span>
+                    <span class="card-icone" aria-hidden="true">⚙️</span>
                     <h3>Controle do Ciclo de Lavra</h3>
                 </div>
                 <p>Elimine gargalos entre carga e transporte e reduza o custo por tonelada movimentada na mina.</p>
-            </div>
+            </article>
         </section>
 
-        <!-- ===================================================================
-             4. GRADE ASSIMÉTRICA EQUILIBRADA (NOTÍCIAS + MÓDULOS | NRs NA LATERAL)
-             =================================================================== -->
+        <!-- Grade Assimétrica (Notícias + Módulos | NRs) -->
         <div class="portal-layout-duplo">
-            <!-- COLUNA PRINCIPAL (ESQUERDA) -->
+            <!-- Coluna Principal -->
             <div class="coluna-principal">
                 <section id="radar-noticias" class="secao-portal">
                     <div class="secao-cabecalho">
@@ -198,15 +204,15 @@
                         <span class="status-feed">● Feed Ativo</span>
                     </div>
 
-                    <!-- Notícias do Setor -->
-                    <h3 class="subtitulo-portal">📰 Últimas Notícias do Mundo da Mineração</h3>
+                    <h3 class="subtitulo-portal">
+                        <span aria-hidden="true">📰</span> Últimas Notícias do Mundo da Mineração
+                    </h3>
                     <div class="grid-noticias">
                         {% for noticia in noticias_mineracao %}
                         <article class="card-noticia">
-                            <!-- Capa Visual Ilustrada do Card -->
                             <div class="card-capa capa-azul">
                                 <span class="capa-tag">{{ noticia.categoria or 'SETOR MINERAL' }}</span>
-                                <span class="capa-icone">⛏️</span>
+                                <span class="capa-icone" aria-hidden="true">⛏️</span>
                             </div>
                             <div class="noticia-corpo">
                                 <div class="noticia-meta">
@@ -225,15 +231,15 @@
                         {% endfor %}
                     </div>
 
-                    <!-- Lançamentos de Equipamentos -->
-                    <h3 class="subtitulo-portal espaco-topo">🚜 Lançamentos &amp; Inovação em Equipamentos Pesados</h3>
+                    <h3 class="subtitulo-portal espaco-topo">
+                        <span aria-hidden="true">🚜</span> Lançamentos &amp; Inovação em Equipamentos Pesados
+                    </h3>
                     <div class="grid-noticias">
                         {% for item in lancamentos_equipamentos %}
                         <article class="card-noticia card-equipamento">
-                            <!-- Capa Visual Ilustrada do Card -->
                             <div class="card-capa capa-amber">
                                 <span class="capa-tag">{{ item.categoria or 'EQUIPAMENTOS' }}</span>
-                                <span class="capa-icone">🚛</span>
+                                <span class="capa-icone" aria-hidden="true">🚛</span>
                             </div>
                             <div class="noticia-corpo">
                                 <div class="noticia-meta">
@@ -253,7 +259,6 @@
                     </div>
                 </section>
 
-                <!-- Bloco Complementar que preenche o espaço e mostra a suíte de engenharia -->
                 <section id="modulos-vitrine" class="secao-portal">
                     <div class="secao-cabecalho">
                         <div>
@@ -310,7 +315,7 @@
                 </section>
             </div>
 
-            <!-- COLUNA LATERAL / SIDEBAR (DIREITA): NORMAS NRs -->
+            <!-- Coluna Lateral: Normas NRs -->
             <aside class="coluna-lateral">
                 <section id="normas" class="secao-portal">
                     <div class="secao-cabecalho">
@@ -341,19 +346,17 @@
             </aside>
         </div>
 
-        <!-- ===================================================================
-             5. BLOCOS EDITORIAIS LADO A LADO (2 COLUNAS NA BASE)
-             =================================================================== -->
+        <!-- Blocos Editoriais -->
         <div class="grid-editorial-duplo">
             <section id="importancia" class="bloco-editorial borda-verde">
                 <h2>O Custo-Benefício de uma Frota Bem Dimensionada</h2>
                 <p>
-                    No ciclo de lavra a céu aberto, o desequilíbrio entre equipamentos de carga e frotas de transporte 
-                    representa um ralo financeiro invisível. Pás e escavadeiras ociosas aguardando basculantes, ou filas 
+                    No ciclo de lavra a céu aberto, o desequilíbrio entre equipamentos de carga e frotas de transporte
+                    representa um ralo financeiro invisível. Pás e escavadeiras ociosas aguardando basculantes, ou filas
                     intermináveis de caminhões fora de estrada queimando diesel no pátio, destroem a margem operacional.
                 </p>
                 <p>
-                    O <strong>Mineracore</strong> aplica rigor de engenharia de produção para cruzar taxas de escavação, 
+                    O <strong>Mineracore</strong> aplica rigor de engenharia de produção para cruzar taxas de escavação,
                     tempos de ciclo exatos, distâncias de transporte, fatores de empolamento e janelas de paradas operacionais.
                 </p>
             </section>
@@ -361,8 +364,8 @@
             <section id="sobre" class="bloco-editorial borda-azul">
                 <h2>A Origem e o Propósito do Mineracore</h2>
                 <p>
-                    Projetado unindo a vivência prática nas frentes de lavra e a engenharia de produção, o sistema automatiza o 
-                    <strong>cálculo de geometria de bancadas</strong>, <strong>volume in situ e solto</strong>, 
+                    Projetado unindo a vivência prática nas frentes de lavra e a engenharia de produção, o sistema automatiza o
+                    <strong>cálculo de geometria de bancadas</strong>, <strong>volume in situ e solto</strong>,
                     <strong>capacidade de equipamentos de carga</strong> e <strong>produtividade de frotas fora de estrada</strong>.
                 </p>
                 <p>
@@ -373,13 +376,14 @@
     </main>
 
     <!-- =======================================================================
-         6. RODAPÉ INSTITUCIONAL
+         4. RODAPÉ
          ======================================================================= -->
     <footer>
         <p><strong>Mineracore</strong> &copy; 2026 — Inteligência Operacional na Mineração</p>
         <p>
             Dúvidas, demonstrações ou suporte técnico:
             <a href="mailto:contato.mineracore@gmail.com">contato.mineracore@gmail.com</a>
+            <a href="{{ url_for('auth.login') }}" class="link-login-discreto">Acesso</a>
         </p>
     </footer>
 

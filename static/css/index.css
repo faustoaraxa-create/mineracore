@@ -1,6 +1,6 @@
 /* ==============================================================================
    ESTILO GLOBAL DO PORTAL MINERACORE (index.css)
-   Layout Widescreen (1440px) Equilibrado + Capas Visuais nos Cards
+   Layout Widescreen (1440px) + Botões do Agente 5 Porquês com IA
    ============================================================================== */
 html {
     scroll-behavior: smooth;
@@ -19,20 +19,24 @@ html {
     --azul-claro: #38bdf8;
     --verde-sucesso: #16a34a;
     --verde-hover: #15803d;
+    --amber-claro: #f59e0b;
+    --amber-texto: #fbbf24;
     --amber-destaque: #d97706;
     --borda-clara: #dbe3ec;
     --sombra-card: 0 4px 16px rgba(15, 23, 42, 0.06);
     --sombra-hover: 0 10px 24px rgba(15, 23, 42, 0.12);
 }
 
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--bg-pagina);
     color: var(--texto-principal);
     min-height: 100vh;
@@ -42,7 +46,7 @@ body {
 }
 
 /* ------------------------------------------------------------------------------
-   1. BARRA DE NAVEGAÇÃO SUPERIOR COM LOGO VETORIAL
+   1. BARRA DE NAVEGAÇÃO SUPERIOR
    ------------------------------------------------------------------------------ */
 .navbar {
     width: 100%;
@@ -101,7 +105,7 @@ body {
 
 .nav-links {
     display: flex;
-    gap: 22px;
+    gap: 14px 22px;
     align-items: center;
     flex-wrap: wrap;
 }
@@ -118,19 +122,44 @@ body {
     color: var(--azul-claro);
 }
 
-.btn-nav-login {
-    background-color: var(--verde-sucesso);
-    color: #ffffff !important;
-    padding: 9px 20px;
-    border-radius: 6px;
-    font-weight: 700;
-    box-shadow: 0 2px 10px rgba(22, 163, 74, 0.3);
-    transition: all 0.2s ease;
+/* Botão destacado do Agente IA na barra superior */
+.nav-links .btn-nav-ia {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, var(--amber-claro), var(--amber-destaque));
+    color: var(--texto-principal);
+    font-size: 0.9rem;
+    font-weight: 800;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.btn-nav-login:hover {
-    background-color: var(--verde-hover);
+.nav-links .btn-nav-ia:hover {
+    color: var(--texto-principal);
     transform: translateY(-1px);
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.55);
+}
+
+.ponto-ia {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--texto-principal);
+    animation: pulso-ia 1.6s infinite;
+}
+
+@keyframes pulso-ia {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.4;
+        transform: scale(0.8);
+    }
 }
 
 /* ------------------------------------------------------------------------------
@@ -182,23 +211,55 @@ body {
     max-width: 640px;
 }
 
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
 .btn-entrar {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background-color: var(--verde-sucesso);
     color: #ffffff;
-    font-size: 1.02rem;
+    border: 2px solid transparent;
+    font-size: 0.96rem;
     font-weight: 700;
-    padding: 15px 34px;
+    padding: 14px 28px;
     border-radius: 8px;
     text-decoration: none;
     transition: all 0.25s ease;
     box-shadow: 0 6px 20px rgba(22, 163, 74, 0.38);
     text-transform: uppercase;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.5px;
 }
 
 .btn-entrar:hover {
     background-color: var(--verde-hover);
+    transform: translateY(-2px);
+}
+
+.btn-hero-ia {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 22px;
+    border-radius: 8px;
+    border: 2px solid var(--amber-claro);
+    background-color: rgba(245, 158, 11, 0.14);
+    color: var(--amber-texto);
+    font-size: 0.96rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-hero-ia:hover {
+    background-color: var(--amber-claro);
+    color: var(--texto-principal);
     transform: translateY(-2px);
 }
 
@@ -219,11 +280,14 @@ body {
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.dot-vermelho, .dot-amarelo, .dot-verde {
+.dot-vermelho,
+.dot-amarelo,
+.dot-verde {
     width: 9px;
     height: 9px;
     border-radius: 50%;
 }
+
 .dot-vermelho { background: #ef4444; }
 .dot-amarelo { background: #f59e0b; }
 .dot-verde { background: #22c55e; }
@@ -288,7 +352,7 @@ main {
 }
 
 /* ------------------------------------------------------------------------------
-   4. PILARES OPERACIONAIS (3 COLUNAS LARGAS)
+   4. PILARES OPERACIONAIS (3 COLUNAS)
    ------------------------------------------------------------------------------ */
 .beneficios {
     display: grid;
@@ -335,7 +399,7 @@ main {
 }
 
 /* ------------------------------------------------------------------------------
-   5. GRADE ASSIMÉTRICA EQUILIBRADA (NOTÍCIAS + MÓDULOS | NRs NA LATERAL)
+   5. GRADE ASSIMÉTRICA (NOTÍCIAS + MÓDULOS | NRs NA LATERAL)
    ------------------------------------------------------------------------------ */
 .portal-layout-duplo {
     display: grid;
@@ -443,7 +507,6 @@ main {
     box-shadow: var(--sombra-hover);
 }
 
-/* Faixa Visual Ilustrada no Topo de cada Card */
 .card-capa {
     padding: 12px 16px;
     display: flex;
@@ -535,7 +598,7 @@ main {
     color: var(--amber-destaque);
 }
 
-/* Grid de Módulos Operacionais (preenche o espaço inferior com conteúdo rico) */
+/* Grid de Módulos Operacionais */
 .grid-modulos-mini {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -705,24 +768,7 @@ main {
 }
 
 /* ------------------------------------------------------------------------------
-   7. RESPONSIVIDADE
-   ------------------------------------------------------------------------------ */
-@media (max-width: 1120px) {
-    .hero-grid,
-    .portal-layout-duplo,
-    .grid-editorial-duplo {
-        grid-template-columns: 1fr;
-    }
-
-    .grid-noticias,
-    .beneficios,
-    .grid-modulos-mini {
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    }
-}
-
-/* ------------------------------------------------------------------------------
-   8. RODAPÉ INSTITUCIONAL
+   7. RODAPÉ INSTITUCIONAL
    ------------------------------------------------------------------------------ */
 footer {
     width: 100%;
@@ -749,4 +795,68 @@ footer a {
 footer a:hover {
     color: #ffffff;
     text-decoration: underline;
+}
+
+footer .link-login-discreto {
+    color: #64748b;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-left: 10px;
+}
+
+footer .link-login-discreto:hover {
+    color: #cbd5e1;
+}
+
+/* ------------------------------------------------------------------------------
+   8. RESPONSIVIDADE E ACESSIBILIDADE
+   ------------------------------------------------------------------------------ */
+@media (max-width: 1120px) {
+    .hero-grid,
+    .portal-layout-duplo,
+    .grid-editorial-duplo {
+        grid-template-columns: 1fr;
+    }
+
+    .grid-noticias,
+    .beneficios,
+    .grid-modulos-mini {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .navbar,
+    .hero-banner {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .hero-texto h1 {
+        font-size: 1.8rem;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ilustracao-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .secao-portal,
+    .bloco-editorial {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .ponto-ia {
+        animation: none;
+    }
 }
