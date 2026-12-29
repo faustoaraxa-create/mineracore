@@ -40,8 +40,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const historicoCards = document.querySelectorAll(".historico-card");
 
     let textoAtual = "";
+    let secoesAtuais = [];
+    let dadosContexto = {};
 
-    // Escapa HTML antes de aplicar negrito/código (evita injeção de script)
+    const REGEX_PASSO_PORQUE =
+        /^\s*(?:[-*•]\s*)?(?:\*\*)?(?:\d+\s*[º°o.)]\s*(?:\*\*)?(?:por\s*qu[eê]|pq)|por\s*qu[eê]\s*\d+)/i;
+
+    // Escapa HTML antes de aplicar negrito/itálico/código (evita injeção de script)
     function escaparHtml(texto) {
         return String(texto || "")
             .replace(/&/g, "&amp;")
@@ -54,7 +59,25 @@ document.addEventListener("DOMContentLoaded", () => {
     function formatarInline(texto) {
         return escaparHtml(texto)
             .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-            .replace(/`(.+?)`/g, "<code>$1</code>");
+            .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>")
+            .replace(/`(.+?)`/g, "<code>$1</code>")
+            .replace(/\n/g, "<br>");
+    }
+
+    // Remove marcações Markdown ao abrir o texto na edição rápida
+    function limparMarkdown(texto) {
+        return String(texto || "")
+            .replace(/\*\*(.+?)\*\*/g, "$1")
+            .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "$1")
+            .replace(/`(.+?)`/g, "$1")
+            .trim();
+    }
+
+    function removerLinhasVaziasExtremos(linhas) {
+        const copia = [...linhas];
+        while (copia.length && !copia[0].trim()) copia.shift();
+        while (copia.length && !copia[copia.length - 1].trim()) copia.pop();
+        return copia;
     }
 
     // Divide a resposta da IA pelas 5 seções esperadas
@@ -73,8 +96,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         for (const linha of linhas) {
             const limpa = linha.trim();
-            let encontrou = null;
+            if (/^-{3,}$/.test(limpa)) continue;
 
+            let encontrou = null;
             for (const item of mapaSecoes) {
                 if (item.regex.test(limpa)) {
                     encontrou = item;
@@ -105,17 +129,16 @@ document.addEventListener("DOMContentLoaded", () => {
     function extrairPassosPorques(linhas) {
         const passos = [];
         let atual = null;
-        const regexInicio = /^\s*(?:[-*•]\s*)?(?:\*\*)?(?:\d+\s*[º°o.]\s*(?:por\s*qu[eê]|pq)|por\s*qu[eê]\s*\d+)/i;
 
         for (const linha of linhas) {
             const limpa = linha.trim();
             if (!limpa) continue;
 
-            if (regexInicio.test(limpa)) {
+            if (REGEX_PASSO_PORQUE.test(limpa)) {
                 if (atual) passos.push(atual);
                 atual = limpa.replace(/^[-*•]\s*/, "");
             } else if (atual) {
-                atual += " " + limpa.replace(/^[-*•]\s*/, "");
+                atual += "\n" + limpa.replace(/^[-*•]\s*/, "");
             }
         }
         if (atual) passos.push(atual);
@@ -139,12 +162,103 @@ document.addEventListener("DOMContentLoaded", () => {
         return itens;
     }
 
+    // Reconstrói o texto completo mantendo todas as edições sincronizadas
+    function reconstruirTexto() {
+        const blocos = [];
+
+        for (const secao of secoesAtuais) {
+            if (secao.tipo === "porques" && secao.passos && secao.passos.length > 0) {
+                const passosFormatados = secao.passos.map((textoPasso, idx) => {
+                    const limpo = textoPasso.trim();
+                    return REGEX_PASSO_PORQUE.test(limpo)
+                        ? limpo
+                        : `${idx + 1}º Porquê: ${limpo}`;
+                });
+                blocos.push(`${secao.titulo}\n${passosFormatados.join("\n")}`);
+            } else if (secao.tipo === "acoes") {
+                const linhasAcoes = (secao.itens || []).map((item) => `- ${item.trim()}`);
+                blocos.push(`${secao.titulo}\n${linhasAcoes.join("\n")}`);
+            } else if (secao.tipo === "livre") {
+                blocos.push(removerLinhasVaziasExtremos(secao.linhas).join("\n"));
+            } else {
+                blocos.push(
+                    `${secao.titulo}\n${removerLinhasVaziasExtremos(secao.linhas).join("\n")}`
+                );
+            }
+        }
+
+        return blocos.filter(Boolean).join("\n\n").trim();
+    }
+
+    function sincronizarTextoAtual() {
+        textoAtual = reconstruirTexto();
+        if (salvarResultado) salvarResultado.value = textoAtual;
+
+        // Se estava carregado do histórico, libera para salvar a versão editada
+        formSalvar?.classList.remove("oculto");
+        badgeSalvo?.classList.add("oculto");
+    }
+
+    function criarBotaoMini(texto, classe, aoClicar) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `${classe} no-print`;
+        btn.textContent = texto;
+        btn.addEventListener("click", (evento) => {
+            evento.stopPropagation();
+            aoClicar();
+        });
+        return btn;
+    }
+
+    function criarEditorInline(valorInicial, placeholder, aoSalvar, aoCancelar) {
+        const box = document.createElement("div");
+        box.className = "inline-editor no-print";
+        box.addEventListener("click", (evento) => evento.stopPropagation());
+
+        const textarea = document.createElement("textarea");
+        textarea.value = valorInicial;
+        textarea.placeholder = placeholder || "Digite o texto revisado...";
+
+        const botoes = document.createElement("div");
+        botoes.className = "inline-editor-botoes";
+
+        const btnCancelar = criarBotaoMini("Cancelar", "btn-mini-cancelar", aoCancelar);
+        const btnSalvar = criarBotaoMini("Salvar", "btn-mini-salvar", () => {
+            const valor = textarea.value.trim();
+            if (!valor) return;
+            aoSalvar(valor);
+        });
+
+        textarea.addEventListener("keydown", (evento) => {
+            if (evento.key === "Escape") {
+                evento.preventDefault();
+                aoCancelar();
+            } else if ((evento.ctrlKey || evento.metaKey) && evento.key === "Enter") {
+                evento.preventDefault();
+                btnSalvar.click();
+            }
+        });
+
+        botoes.appendChild(btnCancelar);
+        botoes.appendChild(btnSalvar);
+        box.appendChild(textarea);
+        box.appendChild(botoes);
+
+        requestAnimationFrame(() => {
+            textarea.focus();
+            textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+        });
+
+        return box;
+    }
+
     function renderizarBlocoSimples(linhas) {
         const wrapper = document.createElement("div");
         wrapper.className = "secao-texto";
 
         let ul = null;
-        for (const linha of linhas) {
+        for (const linha of removerLinhasVaziasExtremos(linhas)) {
             const limpa = linha.trim();
             if (!limpa) {
                 ul = null;
@@ -170,27 +284,282 @@ document.addEventListener("DOMContentLoaded", () => {
         return wrapper;
     }
 
+    // Card de texto simples com edição direta (Resumo, Causa Raiz, Norma, Livre)
+    function preencherCardTexto(card, secao) {
+        card.innerHTML = "";
+
+        const topo = document.createElement("div");
+        topo.className = "secao-topo";
+
+        const titulo = document.createElement("h3");
+        titulo.className = "secao-titulo";
+        titulo.textContent = secao.titulo;
+
+        const btnEditarSecao = criarBotaoMini("Editar", "btn-mini-editar", () => {
+            const textoLimpo = limparMarkdown(removerLinhasVaziasExtremos(secao.linhas).join("\n"));
+            const areaAtual = card.querySelector(".secao-texto");
+            if (!areaAtual) return;
+
+            btnEditarSecao.classList.add("oculto");
+            const editor = criarEditorInline(
+                textoLimpo,
+                "Revise o texto desta seção...",
+                (novoTexto) => {
+                    secao.linhas = novoTexto.split("\n");
+                    sincronizarTextoAtual();
+                    preencherCardTexto(card, secao);
+                },
+                () => preencherCardTexto(card, secao)
+            );
+            areaAtual.replaceWith(editor);
+        });
+
+        topo.appendChild(titulo);
+        topo.appendChild(btnEditarSecao);
+        card.appendChild(topo);
+        card.appendChild(renderizarBlocoSimples(secao.linhas));
+    }
+
+    // Cadeia visual dos 5 Porquês com edição por passo
+    function preencherCardPorques(card, secao) {
+        card.innerHTML = "";
+
+        const topo = document.createElement("div");
+        topo.className = "secao-topo";
+        const titulo = document.createElement("h3");
+        titulo.className = "secao-titulo";
+        titulo.textContent = secao.titulo;
+        topo.appendChild(titulo);
+        card.appendChild(topo);
+
+        if (!secao.passos || secao.passos.length === 0) {
+            preencherCardTexto(card, secao);
+            return;
+        }
+
+        if (!Array.isArray(secao.destacados)) {
+            secao.destacados = secao.passos.map(() => false);
+        }
+
+        const cadeia = document.createElement("div");
+        cadeia.className = "porques-cadeia";
+
+        secao.passos.forEach((textoPasso, idx) => {
+            const passo = document.createElement("div");
+            passo.className = "porque-passo";
+            if (idx === secao.passos.length - 1) passo.classList.add("ultimo");
+            if (secao.destacados[idx]) passo.classList.add("destacado");
+
+            const numero = document.createElement("div");
+            numero.className = "porque-numero";
+            numero.textContent = String(idx + 1);
+
+            const corpo = document.createElement("div");
+            corpo.className = "porque-corpo";
+            corpo.innerHTML = formatarInline(textoPasso);
+
+            const btnEditarPasso = criarBotaoMini("Editar", "btn-mini-editar", () => {
+                btnEditarPasso.classList.add("oculto");
+                const editor = criarEditorInline(
+                    limparMarkdown(textoPasso),
+                    "Reescreva este passo dos 5 Porquês...",
+                    (novoTexto) => {
+                        secao.passos[idx] = novoTexto;
+                        sincronizarTextoAtual();
+                        preencherCardPorques(card, secao);
+                    },
+                    () => preencherCardPorques(card, secao)
+                );
+                corpo.replaceWith(editor);
+            });
+
+            passo.appendChild(numero);
+            passo.appendChild(corpo);
+            passo.appendChild(btnEditarPasso);
+            passo.addEventListener("click", () => {
+                secao.destacados[idx] = !secao.destacados[idx];
+                passo.classList.toggle("destacado", secao.destacados[idx]);
+            });
+            cadeia.appendChild(passo);
+
+            if (idx < secao.passos.length - 1) {
+                const seta = document.createElement("div");
+                seta.className = "porque-seta";
+                seta.textContent = "↓";
+                cadeia.appendChild(seta);
+            }
+        });
+
+        card.appendChild(cadeia);
+    }
+
+    // Checklist interativo de ações corretivas com editar, remover e adicionar
+    function preencherCardAcoes(card, secao) {
+        card.innerHTML = "";
+
+        if (!Array.isArray(secao.itens)) secao.itens = [];
+        if (!Array.isArray(secao.marcados)) {
+            secao.marcados = secao.itens.map(() => false);
+        }
+
+        const topo = document.createElement("div");
+        topo.className = "secao-topo";
+
+        const titulo = document.createElement("h3");
+        titulo.className = "secao-titulo";
+        titulo.textContent = secao.titulo;
+
+        const badge = document.createElement("span");
+        badge.className = "progresso-badge";
+
+        const atualizarProgresso = () => {
+            const marcados = secao.marcados.filter(Boolean).length;
+            badge.textContent = `${marcados}/${secao.itens.length} concluídas`;
+        };
+        atualizarProgresso();
+
+        topo.appendChild(titulo);
+        topo.appendChild(badge);
+        card.appendChild(topo);
+
+        if (secao.itens.length > 0) {
+            const ul = document.createElement("ul");
+            ul.className = "checklist";
+
+            secao.itens.forEach((itemTexto, idx) => {
+                const li = document.createElement("li");
+                li.className = "checklist-item";
+                if (secao.marcados[idx]) li.classList.add("concluido");
+
+                const linha = document.createElement("div");
+                linha.className = "checklist-row";
+
+                const label = document.createElement("label");
+                label.className = "checklist-label";
+
+                const check = document.createElement("input");
+                check.type = "checkbox";
+                check.id = `acao-check-${idx}`;
+                check.checked = Boolean(secao.marcados[idx]);
+                check.addEventListener("change", () => {
+                    secao.marcados[idx] = check.checked;
+                    li.classList.toggle("concluido", check.checked);
+                    atualizarProgresso();
+                });
+
+                const span = document.createElement("span");
+                span.innerHTML = formatarInline(itemTexto);
+
+                label.appendChild(check);
+                label.appendChild(span);
+
+                const acoesItem = document.createElement("div");
+                acoesItem.className = "item-botoes no-print";
+
+                const btnEditarItem = criarBotaoMini("Editar", "btn-mini-editar", () => {
+                    const editor = criarEditorInline(
+                        limparMarkdown(itemTexto),
+                        "Ajuste esta ação corretiva...",
+                        (novoTexto) => {
+                            secao.itens[idx] = novoTexto;
+                            sincronizarTextoAtual();
+                            preencherCardAcoes(card, secao);
+                        },
+                        () => preencherCardAcoes(card, secao)
+                    );
+                    linha.replaceWith(editor);
+                });
+
+                const btnRemoverItem = criarBotaoMini("Remover", "btn-mini-remover", () => {
+                    secao.itens.splice(idx, 1);
+                    secao.marcados.splice(idx, 1);
+                    sincronizarTextoAtual();
+                    preencherCardAcoes(card, secao);
+                });
+
+                acoesItem.appendChild(btnEditarItem);
+                acoesItem.appendChild(btnRemoverItem);
+
+                linha.appendChild(label);
+                linha.appendChild(acoesItem);
+                li.appendChild(linha);
+                ul.appendChild(li);
+            });
+
+            card.appendChild(ul);
+        } else {
+            const aviso = document.createElement("p");
+            aviso.className = "card-subtitulo";
+            aviso.textContent = "Nenhuma ação listada. Use o botão abaixo para adicionar.";
+            card.appendChild(aviso);
+        }
+
+        const btnAdicionar = criarBotaoMini("+ Adicionar ação", "btn-add-acao", () => {
+            btnAdicionar.classList.add("oculto");
+            const editor = criarEditorInline(
+                "",
+                "Descreva a nova ação corretiva ou preventiva...",
+                (novaAcao) => {
+                    secao.itens.push(novaAcao);
+                    secao.marcados.push(false);
+                    sincronizarTextoAtual();
+                    preencherCardAcoes(card, secao);
+                },
+                () => preencherCardAcoes(card, secao)
+            );
+            card.appendChild(editor);
+        });
+
+        card.appendChild(btnAdicionar);
+    }
+
+    function criarCardSecao(secao) {
+        const card = document.createElement("article");
+        card.className = "secao-card";
+        if (secao.tipo === "causa_raiz") card.classList.add("secao-causa-raiz");
+        if (secao.tipo === "norma") card.classList.add("secao-norma");
+
+        if (secao.tipo === "porques") {
+            secao.passos = extrairPassosPorques(secao.linhas);
+            preencherCardPorques(card, secao);
+        } else if (secao.tipo === "acoes") {
+            secao.itens = extrairItensLista(secao.linhas);
+            preencherCardAcoes(card, secao);
+        } else {
+            preencherCardTexto(card, secao);
+        }
+
+        return card;
+    }
+
     // Constrói todos os cards interativos da resposta
     function renderizarRelatorio(dados) {
         textoAtual = dados.resultado_ia || "";
         if (!textoAtual.trim()) return;
+
+        dadosContexto = {
+            tipo_evento: dados.tipo_evento || "",
+            setor: dados.setor || "",
+            norma: dados.norma || "",
+            descricao: dados.descricao || "",
+            data: dados.data || new Date().toLocaleString("pt-BR"),
+        };
 
         estadoVazio?.classList.add("oculto");
         estadoCarregando?.classList.add("oculto");
         relatorioWrapper?.classList.remove("oculto");
         editorBox?.classList.add("oculto");
 
-        if (metaTipo) metaTipo.textContent = dados.tipo_evento || "—";
-        if (metaSetor) metaSetor.textContent = dados.setor || "—";
-        if (metaNorma) metaNorma.textContent = dados.norma || "—";
-        if (printDescricao) printDescricao.textContent = dados.descricao || "—";
-        if (printData) printData.textContent = dados.data || new Date().toLocaleString("pt-BR");
+        if (metaTipo) metaTipo.textContent = dadosContexto.tipo_evento || "—";
+        if (metaSetor) metaSetor.textContent = dadosContexto.setor || "—";
+        if (metaNorma) metaNorma.textContent = dadosContexto.norma || "—";
+        if (printDescricao) printDescricao.textContent = dadosContexto.descricao || "—";
+        if (printData) printData.textContent = dadosContexto.data;
 
-        // Sincroniza campos ocultos de salvamento
-        if (salvarTipo) salvarTipo.value = dados.tipo_evento || "";
-        if (salvarSetor) salvarSetor.value = dados.setor || "";
-        if (salvarNorma) salvarNorma.value = dados.norma || "";
-        if (salvarDescricao) salvarDescricao.value = dados.descricao || "";
+        if (salvarTipo) salvarTipo.value = dadosContexto.tipo_evento;
+        if (salvarSetor) salvarSetor.value = dadosContexto.setor;
+        if (salvarNorma) salvarNorma.value = dadosContexto.norma;
+        if (salvarDescricao) salvarDescricao.value = dadosContexto.descricao;
         if (salvarResultado) salvarResultado.value = textoAtual;
 
         if (dados.ja_salvo) {
@@ -202,120 +571,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         secoesContainer.innerHTML = "";
-        const secoes = dividirSecoes(textoAtual);
+        secoesAtuais = dividirSecoes(textoAtual);
 
-        if (secoes.length === 0) {
-            const card = document.createElement("article");
-            card.className = "secao-card";
-            card.appendChild(renderizarBlocoSimples(textoAtual.split("\n")));
-            secoesContainer.appendChild(card);
-            return;
+        if (secoesAtuais.length === 0) {
+            secoesAtuais = [
+                { tipo: "livre", titulo: "Análise da IA", linhas: textoAtual.split("\n") },
+            ];
         }
 
-        for (const secao of secoes) {
-            const card = document.createElement("article");
-            card.className = "secao-card";
-            if (secao.tipo === "causa_raiz") card.classList.add("secao-causa-raiz");
-            if (secao.tipo === "norma") card.classList.add("secao-norma");
-
-            const topo = document.createElement("div");
-            topo.className = "secao-topo";
-            const titulo = document.createElement("h3");
-            titulo.className = "secao-titulo";
-            titulo.textContent = secao.titulo;
-            topo.appendChild(titulo);
-
-            if (secao.tipo === "porques") {
-                card.appendChild(topo);
-                const passos = extrairPassosPorques(secao.linhas);
-                if (passos.length > 0) {
-                    const cadeia = document.createElement("div");
-                    cadeia.className = "porques-cadeia";
-
-                    passos.forEach((textoPasso, idx) => {
-                        const passo = document.createElement("div");
-                        passo.className = "porque-passo";
-                        if (idx === passos.length - 1) passo.classList.add("ultimo");
-
-                        const numero = document.createElement("div");
-                        numero.className = "porque-numero";
-                        numero.textContent = String(idx + 1);
-
-                        const corpo = document.createElement("div");
-                        corpo.className = "porque-corpo";
-                        corpo.innerHTML = formatarInline(textoPasso);
-
-                        passo.appendChild(numero);
-                        passo.appendChild(corpo);
-                        passo.addEventListener("click", () => {
-                            passo.classList.toggle("destacado");
-                        });
-                        cadeia.appendChild(passo);
-
-                        if (idx < passos.length - 1) {
-                            const seta = document.createElement("div");
-                            seta.className = "porque-seta";
-                            seta.textContent = "↓";
-                            cadeia.appendChild(seta);
-                        }
-                    });
-                    card.appendChild(cadeia);
-                } else {
-                    card.appendChild(renderizarBlocoSimples(secao.linhas));
-                }
-            } else if (secao.tipo === "acoes") {
-                const itens = extrairItensLista(secao.linhas);
-                const badge = document.createElement("span");
-                badge.className = "progresso-badge";
-                badge.textContent = `0/${itens.length} concluídas`;
-                topo.appendChild(badge);
-                card.appendChild(topo);
-
-                if (itens.length > 0) {
-                    const ul = document.createElement("ul");
-                    ul.className = "checklist";
-
-                    const atualizarProgresso = () => {
-                        const marcados = ul.querySelectorAll("input:checked").length;
-                        badge.textContent = `${marcados}/${itens.length} concluídas`;
-                    };
-
-                    itens.forEach((itemTexto, idx) => {
-                        const li = document.createElement("li");
-                        li.className = "checklist-item";
-                        const label = document.createElement("label");
-                        const check = document.createElement("input");
-                        check.type = "checkbox";
-                        check.id = `acao-check-${idx}`;
-                        check.addEventListener("change", () => {
-                            li.classList.toggle("concluido", check.checked);
-                            atualizarProgresso();
-                        });
-                        const span = document.createElement("span");
-                        span.innerHTML = formatarInline(itemTexto);
-                        label.appendChild(check);
-                        label.appendChild(span);
-                        li.appendChild(label);
-                        ul.appendChild(li);
-                    });
-                    card.appendChild(ul);
-                } else {
-                    card.appendChild(renderizarBlocoSimples(secao.linhas));
-                }
-            } else {
-                card.appendChild(topo);
-                card.appendChild(renderizarBlocoSimples(secao.linhas));
-            }
-
-            secoesContainer.appendChild(card);
+        for (const secao of secoesAtuais) {
+            secoesContainer.appendChild(criarCardSecao(secao));
         }
     }
 
     // Contador de caracteres da descrição
     const atualizarContador = () => {
         if (!inputDescricao || !contadorDesc) return;
-        const qtd = inputDescricao.value.length;
-        contadorDesc.textContent = `${qtd} caracteres`;
+        contadorDesc.textContent = `${inputDescricao.value.length} caracteres`;
     };
     inputDescricao?.addEventListener("input", atualizarContador);
     atualizarContador();
@@ -370,7 +642,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 2200);
     });
 
-    // Copiar relatório
+    // Copiar relatório (já com todas as edições aplicadas)
     btnCopiar?.addEventListener("click", async () => {
         if (!textoAtual) return;
         try {
@@ -383,11 +655,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 btnCopiar.classList.remove("copiado");
             }, 1800);
         } catch {
-            alert("Não foi possível copiar automaticamente. Selecione o texto pelo botão Editar.");
+            alert("Não foi possível copiar automaticamente. Selecione o texto pelo botão Editar texto.");
         }
     });
 
-    // Editar texto antes de salvar/imprimir
+    // Edição completa (texto bruto) pelo botão do topo
     btnEditar?.addEventListener("click", () => {
         if (!editorBox || !editorTextarea) return;
         editorTextarea.value = textoAtual;
@@ -402,12 +674,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const novoTexto = editorTextarea?.value.trim() || "";
         if (!novoTexto) return;
         renderizarRelatorio({
-            tipo_evento: metaTipo?.textContent || "",
-            setor: metaSetor?.textContent || "",
-            norma: metaNorma?.textContent || "",
-            descricao: printDescricao?.textContent || "",
+            ...dadosContexto,
             resultado_ia: novoTexto,
-            data: printData?.textContent || "",
             ja_salvo: false,
         });
     });
@@ -423,7 +691,7 @@ document.addEventListener("DOMContentLoaded", () => {
             historicoCards.forEach((c) => c.classList.remove("ativo"));
             card.classList.add("ativo");
 
-            const dadosHist = {
+            renderizarRelatorio({
                 tipo_evento: card.querySelector(".hist-tipo")?.textContent || "",
                 setor: card.querySelector(".hist-setor")?.textContent || "",
                 norma: card.querySelector(".hist-norma")?.textContent || "",
@@ -431,9 +699,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 descricao: card.querySelector(".hist-descricao")?.textContent || "",
                 resultado_ia: card.querySelector(".hist-resultado")?.textContent || "",
                 ja_salvo: true,
-            };
-
-            renderizarRelatorio(dadosHist);
+            });
             relatorioWrapper?.scrollIntoView({ behavior: "smooth", block: "start" });
         });
     });
